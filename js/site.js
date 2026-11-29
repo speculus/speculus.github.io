@@ -153,6 +153,12 @@ if (/^(www\.)?prakashgosavi\.com$/i.test(location.hostname) && !document.querySe
     const clip = (audio.getAttribute('src') || '').split('/').pop().replace(/\.[a-z0-9]+$/i, '').toLowerCase();
     if (!/^[a-z0-9-]{1,60}$/.test(clip)) return;
     audio.addEventListener('play', () => hit(clip, 'play', true));
+    // how far people actually listened: past half-way, and (almost) to the end; once per visit
+    audio.addEventListener('timeupdate', () => {
+      const d = audio.duration; if (!d || !isFinite(d)) return;
+      if (audio.currentTime >= d * 0.5) hit(clip, 'half', true);
+      if (audio.currentTime >= d * 0.9) hit(clip, 'end', true);
+    });
     card.querySelectorAll('.seek').forEach(b => b.addEventListener('click', () => hit(clip, 'moment')));
     card.querySelectorAll('.cbtn.watch').forEach(b => b.addEventListener('click', () => { if (b.getAttribute('aria-expanded') === 'true') hit(clip, 'video', true); }));
     card.querySelectorAll('.cbtn.result').forEach(b => b.addEventListener('click', () => hit(clip, 'result')));
@@ -281,4 +287,41 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     copy.textContent = 'Copy the address'; copy.classList.remove('done');
     box.showModal();
   });
+}
+
+// Opening-day clips page: floating "I have made up my mind" bar (owner, 29 Nov 2026).
+// Shows once the clips are on screen, hides when the Subscribe box itself is in view.
+// Each button is counted privately (opening-day.yes / opening-day.no), once per visit, on the live site only.
+{
+  const bar = document.querySelector('.od-float');
+  const clips = document.querySelector('.clips.od');
+  const cta = document.getElementById('od-subscribe');
+  if (bar && clips && cta) {
+    const live = /^(www\.)?prakashgosavi\.com$/i.test(location.hostname) && !document.querySelector('meta[name="pg-preview"]');
+    const counted = new Set();
+    const count = a => { if (!live || counted.has(a)) return; counted.add(a); try { navigator.sendBeacon('/api/hit?e=opening-day.' + a); } catch (e) {} };
+    let closed = false;
+    const update = () => {
+      const c = clips.getBoundingClientRect(), s = cta.getBoundingClientRect(), h = innerHeight;
+      const show = !closed && c.top < h * 0.8 && s.top > h - 40;
+      bar.hidden = !show;
+      document.body.classList.toggle('od-bar-on', show);
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+    bar.querySelector('.od-yes').addEventListener('click', () => {
+      count('yes');
+      cta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    // the thank-you message stays until the visitor closes it with the X
+    bar.querySelector('.od-float-x').addEventListener('click', () => { closed = true; update(); });
+    bar.querySelector('.od-no').addEventListener('click', () => {
+      count('no');
+      bar.querySelector('.od-float-q').hidden = true;
+      bar.querySelector('.od-float-btns').hidden = true;
+      bar.querySelector('.od-float-thanks').hidden = false;
+      bar.querySelector('.od-float-x').hidden = false;
+    });
+  }
 }
