@@ -740,3 +740,6 @@ body.od-bar-on .to-top { bottom: 100px; }
 .pl-vbar::-moz-range-progress { height: 6px; border-radius: 6px; background: #d4af37; }
 .pl-vbar::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: #fff; border: 3px solid #d4af37; }
 .pl-vbar::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid #d4af37; }
+/* Owner's "don't count me" confirmation */
+.nocount-msg { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); z-index: 100; width: min(92vw, 520px); padding: 16px 52px 16px 20px; background: #0b4a2b; color: #f4ecd8; border: 3px solid #d4af37; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.35); font-size: 19px; line-height: 1.45; }
+.nocount-msg button { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border: 2px solid #d4af37; border-radius: 50%; background: transparent; color: #d4af37; font: 700 22px/1 Arial, sans-serif; cursor: pointer; }

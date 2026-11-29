@@ -139,7 +139,27 @@ document.querySelectorAll('.clip .seek[data-seek]').forEach(btn => btn.addEventL
 }));
 
 // Private clip counter (counts go to the owner's Cloudflare report at /api/stats; live site only)
-if (/^(www\.)?prakashgosavi\.com$/i.test(location.hostname) && !document.querySelector('meta[name="pg-preview"]')) {
+// Owner's private "don't count me" switch (29 Nov 2026): opening any page once with ?me=pg2811-quiet stops this
+// device being counted in the clip report (?me=pg2811-count switches counting back on). Saved on the device.
+const PG_NOCOUNT = (() => {
+  try {
+    const m = location.search.match(/[?&]me=pg2811-(quiet|count)\b/);
+    if (m) {
+      if (m[1] === 'quiet') localStorage.setItem('pg-nocount', '1'); else localStorage.removeItem('pg-nocount');
+      const box = document.createElement('div');
+      box.className = 'nocount-msg';
+      box.setAttribute('role', 'status');
+      box.innerHTML = (m[1] === 'quiet' ? '&#10004; This device will no longer be counted in your clip report.' : 'This device will be counted again.')
+        + ' <button type="button" aria-label="Close">&times;</button>';
+      box.querySelector('button').addEventListener('click', () => box.remove());
+      document.body.appendChild(box);
+      history.replaceState(null, '', location.pathname + location.hash);
+    }
+    return localStorage.getItem('pg-nocount') === '1';
+  } catch (e) { return false; }
+})();
+
+if (/^(www\.)?prakashgosavi\.com$/i.test(location.hostname) && !document.querySelector('meta[name="pg-preview"]') && !PG_NOCOUNT) {
   const sent = new Set();
   const hit = (clip, action, once) => {
     const e = clip + '.' + action;
@@ -356,7 +376,7 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   const clips = document.querySelector('.clips.od');
   const cta = document.getElementById('od-subscribe');
   if (bar && clips && cta) {
-    const live = /^(www\.)?prakashgosavi\.com$/i.test(location.hostname) && !document.querySelector('meta[name="pg-preview"]');
+    const live = /^(www\.)?prakashgosavi\.com$/i.test(location.hostname) && !document.querySelector('meta[name="pg-preview"]') && !PG_NOCOUNT;
     const counted = new Set();
     const count = a => { if (!live || counted.has(a)) return; counted.add(a); try { navigator.sendBeacon('/api/hit?e=opening-day.' + a); } catch (e) {} };
     let closed = false;
