@@ -171,18 +171,55 @@ if (/^(www\.)?prakashgosavi\.com$/i.test(location.hostname) && !document.querySe
   const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const PLAY = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
   const PAUSE = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
-  // Volume control (owner, 29 Nov 2026). iPhones/iPads don't let a web page set the volume (only the phone's
-  // own buttons can), so there the slider is left out. One setting for all clips, remembered on this device.
+  // Volume control (owner, 29 Nov 2026; reworked the same evening because the first version was barely audible).
+  // The browser's own volume stops at 100% and works on a straight-line scale, so 60% -> 100% sounded the same.
+  // Now the clips (our own files only) go through the browser's sound mixer: the slider follows a hearing curve
+  // (gain = 2 x position squared: 55 = today's 60%, 100 = about twice as loud), with a limiter so loud bits don't
+  // crackle. This also works on iPhones, which ignore a page's volume setting. If the mixer is unavailable, the
+  // plain volume (up to 100%) is used instead. One setting for all clips, remembered on this device.
+  const AC = window.AudioContext || window.webkitAudioContext;
   const CAN_VOL = (() => { try { const t = new Audio(); t.volume = 0.5; return Math.abs(t.volume - 0.5) < 0.01; } catch (e) { return false; } })();
+  const SHOW_VOL = !!AC || CAN_VOL;
   const SPK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="pl-waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-  let vol = 0.6;
-  try { const v = parseFloat(localStorage.getItem('pg-volume')); if (v >= 0 && v <= 1) vol = v; } catch (e) {}
-  let muted = false;
+  const toGain = v => 2 * Math.pow(v / 100, 2);
+  let vpos = 55;
+  try { const v = parseFloat(localStorage.getItem('pg-vol2')); if (v >= 0 && v <= 100) vpos = v; } catch (e) {}
+  let muted = false, ctx = null, limiter = null;
+  const gains = new Map();
   const applyVol = () => {
-    document.querySelectorAll('audio, video').forEach(m => { m.volume = vol; m.muted = muted; });
-    document.querySelectorAll('.pl-vbar').forEach(b => { b.value = Math.round(vol * 100); b.style.setProperty('--p', Math.round(vol * 100) + '%'); });
-    document.querySelectorAll('.pl-vol').forEach(v => v.classList.toggle('muted', muted || vol === 0));
+    const g = muted ? 0 : toGain(vpos);
+    document.querySelectorAll('audio, video').forEach(m => {
+      const node = gains.get(m);
+      if (node) { m.volume = 1; m.muted = false; node.gain.value = g; }
+      else { m.volume = Math.min(1, g); m.muted = muted || g === 0; }
+    });
+    document.querySelectorAll('.pl-vbar').forEach(b => { b.value = vpos; b.style.setProperty('--p', vpos + '%'); });
+    document.querySelectorAll('.pl-vol').forEach(v => v.classList.toggle('muted', muted || vpos === 0));
     document.querySelectorAll('.pl-mute').forEach(b => b.setAttribute('aria-label', muted ? 'Unmute' : 'Mute'));
+  };
+  // the mixer may only start from a tap or click, so it is set up on the visitor's first tap anywhere
+  const unlock = () => {
+    if (!AC) return;
+    try {
+      if (!ctx) {
+        ctx = new AC();
+        limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20;
+        limiter.attack.value = 0.003; limiter.release.value = 0.15;
+        limiter.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    } catch (e) { ctx = null; }
+  };
+  ['click', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, true));
+  const wire = a => {
+    if (gains.has(a) || !ctx) return;
+    if (ctx.state !== 'running') { ctx.resume().then(() => { if (ctx.state === 'running') wire(a); }).catch(() => {}); return; }
+    try {
+      const src = ctx.createMediaElementSource(a), g = ctx.createGain();
+      src.connect(g); g.connect(limiter); gains.set(a, g);
+    } catch (e) {}
+    applyVol();
   };
   document.querySelectorAll('.clip audio').forEach(a => {
     const name = (a.closest('.clip').querySelector('h3') || {}).textContent || 'clip';
@@ -191,7 +228,7 @@ if (/^(www\.)?prakashgosavi\.com$/i.test(location.hostname) && !document.querySe
     p.innerHTML = `<button type="button" class="pl-btn" aria-label="Play ${name} audio clip">${PLAY}</button>
       <div class="pl-mid"><div class="pl-top"><span class="pl-state">Tap to listen</span><span class="pl-time">0:00 / ${a.dataset.dur ? fmt(+a.dataset.dur) : '--:--'}</span></div>
       <input class="pl-bar" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in ${name} audio clip">
-      ${CAN_VOL ? `<div class="pl-vol"><button type="button" class="pl-mute" aria-label="Mute">${SPK}</button><span class="pl-vlbl">Volume</span><input class="pl-vbar" type="range" min="0" max="100" step="5" aria-label="Volume"></div>` : ''}</div>`;
+      ${SHOW_VOL ? `<div class="pl-vol"><button type="button" class="pl-mute" aria-label="Mute">${SPK}</button><span class="pl-vlbl">Volume</span><input class="pl-vbar" type="range" min="0" max="100" step="1" aria-label="Volume"></div>` : ''}</div>`;
     a.after(p);
     a.controls = false;
     a.hidden = true;
@@ -222,11 +259,13 @@ if (/^(www\.)?prakashgosavi\.com$/i.test(location.hostname) && !document.querySe
     paint();
     const vb = p.querySelector('.pl-vbar');
     if (vb) {
-      vb.addEventListener('input', () => { vol = vb.value / 100; muted = false; applyVol(); try { localStorage.setItem('pg-volume', vol); } catch (e) {} });
-      p.querySelector('.pl-mute').addEventListener('click', () => { muted = !muted; if (!muted && vol === 0) vol = 0.6; applyVol(); });
+      vb.addEventListener('input', () => { vpos = +vb.value; muted = false; applyVol(); try { localStorage.setItem('pg-vol2', vpos); } catch (e) {} });
+      p.querySelector('.pl-mute').addEventListener('click', () => { muted = !muted; if (!muted && vpos === 0) vpos = 55; applyVol(); });
     }
+    // only our own clip files go through the mixer (other sites' files would fall silent)
+    if (AC && new URL(a.currentSrc || a.src, location.href).origin === location.origin) a.addEventListener('play', () => wire(a));
   });
-  if (CAN_VOL) applyVol();
+  if (SHOW_VOL) applyVol();
 }
 
 // Offers that close at a set time (data-hide-after, India time): remove the card, close up the gap in the
