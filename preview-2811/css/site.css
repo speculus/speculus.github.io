@@ -720,3 +720,5 @@ body.od-bar-on .to-top { bottom: 100px; }
   body.od-bar-on .to-top { bottom: 130px; }
   body.od-bar-on footer { padding-bottom: 130px; }
 }
+.od-float .od-float-thanks b { color: #d4af37; font-style: normal; }
+@media (max-width: 760px) { body.od-bar-on .to-top { bottom: 170px; } }

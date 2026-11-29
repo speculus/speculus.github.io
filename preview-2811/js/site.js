@@ -319,7 +319,7 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       bar.querySelector('.od-float-q').hidden = true;
       bar.querySelector('.od-float-btns').hidden = true;
       bar.querySelector('.od-float-thanks').hidden = false;
-      setTimeout(() => { closed = true; update(); }, 3500);
+      setTimeout(() => { closed = true; update(); }, 9000);
     });
   }
 }
