@@ -727,3 +727,16 @@ body.od-bar-on .to-top { bottom: 100px; }
 .od-float .od-float-x:hover { background: #d4af37; color: #0b4a2b; }
 .od-float .od-float-thanks { padding: 0 44px; }
 @media (max-width: 760px) { body.od-bar-on .to-top { bottom: 195px; } }
+/* Volume control inside the clip player (laptops and Android; iPhones use their own buttons) */
+.pl-vol { display: flex; align-items: center; gap: 8px; margin-top: 6px; color: #f4ecd8; }
+.pl-mute { flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #d4af37; cursor: pointer; }
+.pl-mute:hover { background: rgba(212, 175, 55, .2); }
+.pl-vol.muted .pl-waves { display: none; }
+.pl-vol.muted .pl-mute { color: #f4ecd8; opacity: .7; }
+.pl-vlbl { font: 600 12px/1 Oswald, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.pl-vbar { --p: 60%; flex: 1; max-width: 160px; height: 20px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.pl-vbar::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(to right, #d4af37 var(--p), rgba(255, 255, 255, .28) var(--p)); }
+.pl-vbar::-moz-range-track { height: 6px; border-radius: 6px; background: rgba(255, 255, 255, .28); }
+.pl-vbar::-moz-range-progress { height: 6px; border-radius: 6px; background: #d4af37; }
+.pl-vbar::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: #fff; border: 3px solid #d4af37; }
+.pl-vbar::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid #d4af37; }

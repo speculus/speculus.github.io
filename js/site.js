@@ -171,13 +171,27 @@ if (/^(www\.)?prakashgosavi\.com$/i.test(location.hostname) && !document.querySe
   const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const PLAY = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
   const PAUSE = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
+  // Volume control (owner, 29 Nov 2026). iPhones/iPads don't let a web page set the volume (only the phone's
+  // own buttons can), so there the slider is left out. One setting for all clips, remembered on this device.
+  const CAN_VOL = (() => { try { const t = new Audio(); t.volume = 0.5; return Math.abs(t.volume - 0.5) < 0.01; } catch (e) { return false; } })();
+  const SPK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="pl-waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+  let vol = 0.6;
+  try { const v = parseFloat(localStorage.getItem('pg-volume')); if (v >= 0 && v <= 1) vol = v; } catch (e) {}
+  let muted = false;
+  const applyVol = () => {
+    document.querySelectorAll('audio, video').forEach(m => { m.volume = vol; m.muted = muted; });
+    document.querySelectorAll('.pl-vbar').forEach(b => { b.value = Math.round(vol * 100); b.style.setProperty('--p', Math.round(vol * 100) + '%'); });
+    document.querySelectorAll('.pl-vol').forEach(v => v.classList.toggle('muted', muted || vol === 0));
+    document.querySelectorAll('.pl-mute').forEach(b => b.setAttribute('aria-label', muted ? 'Unmute' : 'Mute'));
+  };
   document.querySelectorAll('.clip audio').forEach(a => {
     const name = (a.closest('.clip').querySelector('h3') || {}).textContent || 'clip';
     const p = document.createElement('div');
     p.className = 'player';
     p.innerHTML = `<button type="button" class="pl-btn" aria-label="Play ${name} audio clip">${PLAY}</button>
       <div class="pl-mid"><div class="pl-top"><span class="pl-state">Tap to listen</span><span class="pl-time">0:00 / ${a.dataset.dur ? fmt(+a.dataset.dur) : '--:--'}</span></div>
-      <input class="pl-bar" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in ${name} audio clip"></div>`;
+      <input class="pl-bar" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in ${name} audio clip">
+      ${CAN_VOL ? `<div class="pl-vol"><button type="button" class="pl-mute" aria-label="Mute">${SPK}</button><span class="pl-vlbl">Volume</span><input class="pl-vbar" type="range" min="0" max="100" step="5" aria-label="Volume"></div>` : ''}</div>`;
     a.after(p);
     a.controls = false;
     a.hidden = true;
@@ -206,7 +220,13 @@ if (/^(www\.)?prakashgosavi\.com$/i.test(location.hostname) && !document.querySe
       if (a.readyState >= 1) go(); else { a.preload = 'metadata'; a.addEventListener('loadedmetadata', go, { once: true }); a.load(); }
     });
     paint();
+    const vb = p.querySelector('.pl-vbar');
+    if (vb) {
+      vb.addEventListener('input', () => { vol = vb.value / 100; muted = false; applyVol(); try { localStorage.setItem('pg-volume', vol); } catch (e) {} });
+      p.querySelector('.pl-mute').addEventListener('click', () => { muted = !muted; if (!muted && vol === 0) vol = 0.6; applyVol(); });
+    }
   });
+  if (CAN_VOL) applyVol();
 }
 
 // Offers that close at a set time (data-hide-after, India time): remove the card, close up the gap in the
