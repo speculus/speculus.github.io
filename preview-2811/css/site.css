@@ -722,3 +722,8 @@ body.od-bar-on .to-top { bottom: 100px; }
 }
 .od-float .od-float-thanks b { color: #d4af37; font-style: normal; }
 @media (max-width: 760px) { body.od-bar-on .to-top { bottom: 170px; } }
+.od-float .od-float-x { position: absolute; top: 6px; right: 8px; width: 40px; height: 40px; padding: 0; border: 2px solid #d4af37; border-radius: 50%; background: #0b4a2b; color: #d4af37; font: 700 26px/1 Arial, sans-serif; cursor: pointer; }
+.od-float .od-float-x[hidden] { display: none; }
+.od-float .od-float-x:hover { background: #d4af37; color: #0b4a2b; }
+.od-float .od-float-thanks { padding: 0 44px; }
+@media (max-width: 760px) { body.od-bar-on .to-top { bottom: 195px; } }

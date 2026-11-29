@@ -314,12 +314,14 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       count('yes');
       cta.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
+    // the thank-you message stays until the visitor closes it with the X
+    bar.querySelector('.od-float-x').addEventListener('click', () => { closed = true; update(); });
     bar.querySelector('.od-no').addEventListener('click', () => {
       count('no');
       bar.querySelector('.od-float-q').hidden = true;
       bar.querySelector('.od-float-btns').hidden = true;
       bar.querySelector('.od-float-thanks').hidden = false;
-      setTimeout(() => { closed = true; update(); }, 9000);
+      bar.querySelector('.od-float-x').hidden = false;
     });
   }
 }
