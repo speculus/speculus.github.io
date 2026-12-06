@@ -109,6 +109,67 @@ document.querySelectorAll('.contact-form, .interest-form').forEach(form => {
   });
 });
 
+// Subscriber Agreement before payment (owner, 6 Dec 2026): any link to a Classplus course or plan
+// (dynamichandicapping.com/courses/<number>) first opens the agreement box. The buyer gives name, phone and email
+// and ticks both boxes; the acceptance (plan, link, India time, agreement version) is emailed to info@ through
+// Web3Forms as proof, and only then the buyer is sent on to Classplus to pay. The tick-boxes are never pre-ticked.
+{
+  const agree = document.querySelector('dialog.agree');
+  const isPay = a => a && /^https:\/\/(www\.)?dynamichandicapping\.com\/courses\/\d+/.test(a.href);
+  if (agree && agree.showModal) {
+    const form = agree.querySelector('form');
+    const status = agree.querySelector('.agree-status');
+    const go = agree.querySelector('.agree-go');
+    const KEY = 'pg-agree-details';
+    let target = '';
+    const open = a => {
+      target = a.href;
+      const plan = (a.textContent || '').replace(/\s+/g, ' ').trim();
+      const id = (a.href.match(/\/courses\/(\d+)/) || [])[1] || '';
+      form.plan.value = plan + ' (Classplus course ' + id + ')';
+      form.payment_link.value = a.href.split('?')[0];
+      agree.querySelector('.agree-plan').innerHTML = 'You chose: <b></b>';
+      agree.querySelector('.agree-plan b').textContent = plan;
+      form.querySelectorAll('input[type=checkbox]:not(.hp)').forEach(c => { c.checked = false; });
+      try {
+        const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+        ['name', 'phone', 'email'].forEach(k => { if (d[k] && !form[k].value) form[k].value = d[k]; });
+      } catch (e) {}
+      status.textContent = '';
+      go.disabled = false;
+      agree.showModal();
+      agree.scrollTop = 0;
+    };
+    document.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a');
+      if (!isPay(a)) return;
+      e.preventDefault();
+      open(a);
+    });
+    document.addEventListener('auxclick', e => {  // middle-click ("open in new tab") also goes through the agreement
+      const a = e.target.closest && e.target.closest('a');
+      if (e.button === 1 && isPay(a)) { e.preventDefault(); open(a); }
+    });
+    agree.querySelector('.agree-cancel').addEventListener('click', () => agree.close());
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      if (form.botcheck && form.botcheck.checked) return;
+      form.accepted_at_IST.value = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'long', timeStyle: 'medium' });
+      form.page.value = location.href.split('#')[0];
+      form.subject.value = 'Subscriber Agreement accepted: ' + form.name.value.trim() + ' / ' + form.plan.value;
+      try { localStorage.setItem(KEY, JSON.stringify({ name: form.name.value.trim(), phone: form.phone.value.trim(), email: form.email.value.trim() })); } catch (err) {}
+      go.disabled = true;
+      status.textContent = 'Thank you. Recording your agreement, then taking you to the payment page…';
+      const ctl = window.AbortController ? new AbortController() : null;
+      const timer = setTimeout(() => ctl && ctl.abort(), 10000);
+      // Go on to Classplus whether or not the record went through, so a buyer is never stuck on our page
+      fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(form), signal: ctl ? ctl.signal : undefined })
+        .catch(() => {})
+        .finally(() => { clearTimeout(timer); location.href = target; });
+    });
+  }
+}
+
 // "Back to top" button: show it as soon as the reader starts scrolling down
 const toTop = document.querySelector('.to-top');
 if (toTop) {
