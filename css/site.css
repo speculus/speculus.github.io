@@ -696,7 +696,10 @@ form.interest-form[hidden] { display: none; }
 .mb-more a { color: var(--gold); }
 .mb-close { position: absolute; top: 10px; right: 12px; background: none; border: 0; color: #fff; font-size: 26px; line-height: 1; cursor: pointer; padding: 6px; }
 .mb-close:hover { color: var(--gold); }
-#mumbai-season { scroll-margin-top: 124px; }
+#mumbai-season, #plan-annual, #plan-day { scroll-margin-top: 124px; }
+/* Ticker links go to the plan card (price first, then the card's button opens the agreement): flash the card gold */
+.p2:target { animation: plan-flash 2.4s ease-out 1; }
+@keyframes plan-flash { 0%, 40% { box-shadow: 0 0 0 6px #d4af37; } 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); } }
 
 /* Mumbai Season box: black on gold, to match its Classplus thumbnail (23 Nov 2026) */
 .p2.season { background: #e5bf66; color: #141414; border-color: #141414; border-top-width: 6px; }
