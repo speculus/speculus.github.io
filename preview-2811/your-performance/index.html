@@ -211,13 +211,16 @@
   .wall { border: 2px solid var(--ink); background: var(--paper-2); }
   .wall-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--hair); background: #fff; }
   .wall-head h2 { margin: 0 0 10px; font-size: 24px; }
-  .wall-draft { margin: 0; padding: 6px 16px; font: 600 12px/1.4 var(--label); letter-spacing: .06em; text-transform: uppercase; color: var(--wait-fg); background: #fff3cd; }
+  .wall-draft { margin: 0; padding: 6px 16px; font: 600 12px/1.4 var(--label); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); background: #fff; border-bottom: 1px solid var(--hair); }
   .wall-list { list-style: none; margin: 0; padding: 10px; overflow-y: auto; flex: 1; }
   .wall-list li { background: #fff; border-left: 4px solid var(--gold); padding: 10px 12px; margin-bottom: 10px; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
   .wall-list li .who2 { font: 700 15px/1.3 var(--body); color: var(--green); }
   .wall-list li .msg { margin: 4px 0; white-space: pre-line; }
   .wall-list li time { font: 500 13px/1 var(--label); letter-spacing: .06em; color: var(--ink-soft); text-transform: uppercase; }
   .wall-list li.new { animation: slidein .6s ease-out; }
+  .wall-list li.pend { border-left-color: var(--hair); opacity: .85; }
+  .wall-list .pendnote { margin-top: 6px; font: 600 12px/1.3 var(--label); letter-spacing: .06em; text-transform: uppercase; color: var(--wait-fg); }
+  .fb-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .wall-list .none { background: none; border: 0; color: var(--ink-soft); text-align: center; padding: 24px 6px; }
   @keyframes slidein { from { opacity: 0; transform: translateY(-14px); max-height: 0; } to { opacity: 1; transform: none; max-height: 400px; } }
 
@@ -481,9 +484,7 @@
       <form class="bet" id="capForm">
         <div class="f"><label for="s-cap">Starting capital (Rs)</label><input type="number" id="s-cap" min="0" inputmode="numeric"></div>
         <div class="f"><label for="s-capdate">From date</label><input type="date" id="s-capdate"></div>
-        <div class="f w2"><label for="s-taxon">Your imaginary tax is paid on</label>
-          <select id="s-taxon"><option value="stake">The stake, at the time of the bet</option><option value="win">The winnings only</option></select>
-          <span class="hint">Withdrawn and void bets get the stake and tax back.</span></div>
+        <p class="note" style="grid-column:1/-1;margin:0">As in India, the imaginary tax is always paid on the bet amount, at the time of the bet. Withdrawn and void bets get the bet amount and the tax back.</p>
         <div class="actions"><button class="btn" type="submit">Save settings</button></div>
       </form>
     </div>
@@ -505,7 +506,7 @@
     <h2>What punters are saying</h2>
     <button type="button" class="btn small gold" data-open-fb>Thank us / Suggest</button>
   </div>
-  <p class="wall-draft">Design draft: messages stay on this device only. Nothing is sent yet.</p>
+  <p class="wall-draft">Messages appear here after a quick check</p>
   <ol class="wall-list" id="wallList"></ol>
 </aside>
 </div>
@@ -524,12 +525,13 @@
       <div class="f"><label for="fbMsg">Your message or suggestion</label>
         <textarea id="fbMsg" rows="5" maxlength="500" placeholder="Type your thanks or your suggestion here"></textarea>
         <span class="hint" id="fbCount">0 / 500</span></div>
-      <p class="fb-priv">Only this message and your pseudonym are sent. Your bets are never sent anywhere.</p>
+      <input id="fbHp" class="fb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="fb-priv">Only this message and your pseudonym are sent. Your bets are never sent anywhere. Messages appear on the wall after a quick check.</p>
       <div class="fb-actions"><button type="button" class="btn" id="fbSend">Send</button><button type="button" class="btn alt" id="fbCancel">Cancel</button></div>
     </div>
     <div id="fbThanks" hidden>
       <h2>Thank you!</h2>
-      <p>Your message has been received. Taking you back to where you were…</p>
+      <p>Your message has been received. It will appear on the wall once it has been checked. Taking you back to where you were…</p>
     </div>
   </div>
 </div>
@@ -546,7 +548,7 @@
 
   function load() {
     try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.bets) return s; } catch (e) {}
-    return { capital: 50000, capDate: today(), taxOn: "stake", taxRate: 10, bets: [] };
+    return { capital: 50000, capDate: today(), taxRate: 10, bets: [] };
   }
   if (state.taxRate == null) state.taxRate = 10;
   function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
@@ -578,7 +580,7 @@
   /* ---------- Money for one bet ---------- */
   function calc(b, ratePct) {
     var stake = +b.stake || 0, o = parseOdds(b.odds), rate = (ratePct == null ? +state.taxRate || 0 : ratePct) / 100;
-    var taxStake = state.taxOn === "stake" ? stake * rate : 0;
+    var taxStake = stake * rate;   // in India the tax is always paid on the bet amount (owner, 12 Dec 2026)
     var r = { outlay: stake + taxStake, tax: 0, ret: 0, pl: 0, settled: true };
     if (b.result === "pending") { r.settled = false; r.tax = taxStake; return r; }
     if (b.result === "wd" || b.result === "void") { r.outlay = 0; return r; }
@@ -586,11 +588,9 @@
     if (b.result === "won") gross = stake * (1 + o);
     else if (b.result === "dh2") gross = (stake / 2) * (1 + o);
     else if (b.result === "dh3") gross = (stake / 3) * (1 + o);
-    var profit = gross - stake, taxWin = 0;
-    if (state.taxOn === "win" && profit > 0) taxWin = profit * rate;
-    r.tax = taxStake + taxWin;
-    r.ret = gross - taxWin;
-    r.pl = gross - stake - taxStake - taxWin;
+    r.tax = taxStake;
+    r.ret = gross;
+    r.pl = gross - stake - taxStake;
     return r;
   }
 
@@ -638,7 +638,7 @@
       tile("Bets settled", s.settled, s.pending ? s.pending + " waiting for result" : "none waiting") +
       tile("Winners", s.wins, "strike rate " + s.strike.toFixed(1) + "%") +
       tile("Average winning odds", s.wins ? s.avgWinOdds.toFixed(2) + "/1" : "–", "") +
-      tile("Imaginary tax at " + state.taxRate + "%", rs(s.tax), state.taxOn === "stake" ? "on every stake" : "on winnings only") +
+      tile("Imaginary tax at " + state.taxRate + "%", rs(s.tax), "on every bet amount") +
       tile("Worst fall from top", "<span class='" + (bs.dd ? "down" : "") + "'>" + rs(bs.dd) + "</span>", "highest bank " + rs(bs.peak)) +
       tile("Longest losing run", bs.worstRun + " bets", bs.run ? "current: " + bs.run + " losers in a row" : "last bet was not a loser");
     drawChart(bs.pts, cap);
@@ -657,7 +657,7 @@
     var p0 = rows[0][1].pl, base = 0;
     state.bets.forEach(function (b) {
       var c0 = calc(b, 0); if (!c0.settled || b.result === "wd" || b.result === "void") return;
-      base += state.taxOn === "stake" ? +b.stake : Math.max(0, c0.pl);
+      base += +b.stake;
     });
     var be = $("breakEven");
     if (!rows[0][1].settled) { be.style.display = "none"; }
@@ -821,7 +821,7 @@
     $("oddsHint").style.color = b.odds && isNaN(o) ? "var(--lose-fg)" : "";
     if (!b.stake || isNaN(o)) { p.innerHTML = "Fill in the amount and the odds to see what this bet pays."; return; }
     var w = calc(Object.assign({}, b, { result: "won" })), l = calc(Object.assign({}, b, { result: "lost" }));
-    p.innerHTML = "You pay <b>" + rs(w.outlay) + "</b>" + (state.taxOn === "stake" && +state.taxRate ? " (stake " + rs(b.stake) + " + " + state.taxRate + "% tax " + rs(b.stake * state.taxRate / 100) + ")" : "") +
+    p.innerHTML = "You pay <b>" + rs(w.outlay) + "</b>" + (+state.taxRate ? " (stake " + rs(b.stake) + " + " + state.taxRate + "% tax " + rs(b.stake * state.taxRate / 100) + ")" : "") +
       ". If it wins you get back <b>" + rs(w.ret) + "</b>, a profit of <b class='up'>" + rs(w.pl, true) + "</b>. If it loses: <b class='down'>" + rs(l.pl, true) + "</b>.";
   }
   ["b-stake", "b-odds", "b-result"].forEach(function (id) { $(id).addEventListener("input", updatePreview); });
@@ -1035,8 +1035,8 @@
   window.addEventListener("resize", function () { if ($("v-summary").classList.contains("on")) drawChart(bankSeries().pts, +state.capital || 0); });
 
   /* ---------- Settings ---------- */
-  function renderSettings() { $("s-cap").value = state.capital; $("s-capdate").value = state.capDate; $("s-taxon").value = state.taxOn; }
-  $("capForm").addEventListener("submit", function (e) { e.preventDefault(); state.capital = +$("s-cap").value || 0; state.capDate = $("s-capdate").value || today(); state.taxOn = $("s-taxon").value; save(); renderAll(); toast("Settings saved"); });
+  function renderSettings() { $("s-cap").value = state.capital; $("s-capdate").value = state.capDate; }
+  $("capForm").addEventListener("submit", function (e) { e.preventDefault(); state.capital = +$("s-cap").value || 0; state.capDate = $("s-capdate").value || today(); save(); renderAll(); toast("Settings saved"); });
 
   function download(name, text, type) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; a.click(); }
   $("exportCsv").addEventListener("click", function () {
@@ -1089,11 +1089,29 @@
   $("w-add").addEventListener("click", function () { show("add"); });
 
   /* ---------- "Thank us / Suggest" pop-up and the messages wall ----------
-     DESIGN DRAFT: messages are kept in this browser only (WALL_KEY). When the real service is switched on,
-     wallLoad() and wallSend() will talk to prakashgosavi.com/api/ instead; nothing else changes. */
-  var WALL_KEY = "pg-ledger-wall-draft", wallSeen = {};
-  function wallLoad() { try { return Promise.resolve(JSON.parse(localStorage.getItem(WALL_KEY)) || []); } catch (e) { return Promise.resolve([]); } }
-  function wallSend(m) { return wallLoad().then(function (list) { list.unshift(m); localStorage.setItem(WALL_KEY, JSON.stringify(list.slice(0, 200))); }); }
+     Messages go to prakashgosavi.com/api/ (Cloudflare Worker). OWNER'S RULE: nothing shows on the wall until
+     the owner or the team approves it. The sender sees their own waiting message (kept in this browser only). */
+  var API = "/api/", OWN_KEY = "pg-ledger-own-msgs", wallSeen = {}, wallDown = false;
+  function ownList() { try { return JSON.parse(localStorage.getItem(OWN_KEY)) || []; } catch (e) { return []; } }
+  function wallLoad() {
+    return fetch(API + "msgs", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (list) {
+      wallDown = !Array.isArray(list); if (wallDown) list = [];
+      var ids = {}; list.forEach(function (m) { ids[m.id] = 1; });
+      var own = ownList().filter(function (m) { return !ids[m.id] && Date.now() - m.t < 7 * 864e5; });   // approved ones drop out of "own"
+      localStorage.setItem(OWN_KEY, JSON.stringify(own));
+      return own.map(function (m) { return Object.assign({ pending: true }, m); }).concat(list).sort(function (a, b) { return b.t - a.t; });
+    });
+  }
+  function wallSend(m) {
+    return fetch(API + "msg", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: m.name, msg: m.msg, hp: $("fbHp").value }) })
+      .catch(function () { throw new Error("Sorry, the message could not be sent. Please check your internet and try again."); })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok || !j.ok) throw new Error(j.error || "Sorry, the message could not be sent. Please try again.");
+          if (j.id) { var own = ownList(); own.unshift({ id: j.id, name: m.name || "Anonymous", msg: m.msg, t: m.t }); localStorage.setItem(OWN_KEY, JSON.stringify(own.slice(0, 20))); }
+        });
+      });
+  }
   function ago(t) {
     var s = Math.max(0, (Date.now() - t) / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60), d = Math.floor(h / 24);
     if (s < 50) return "just now";
@@ -1106,10 +1124,11 @@
   function renderWall() {
     wallLoad().then(function (list) {
       var ol = $("wallList");
-      if (!list.length) { ol.innerHTML = "<li class='none'>No messages yet. Be the first to say something!</li>"; return; }
+      if (!list.length) { ol.innerHTML = "<li class='none'>" + (wallDown ? "Messages can’t be loaded just now. Please try again later." : "No messages yet. Be the first to say something!") + "</li>"; return; }
       ol.innerHTML = list.map(function (m) {
-        var id = m.t + "|" + m.name, isNew = Object.keys(wallSeen).length && !wallSeen[id]; wallSeen[id] = 1;
-        return "<li class='" + (isNew ? "new" : "") + "'><div class='who2'>" + esc(m.name || "Anonymous") + " said:</div><div class='msg'>" + esc(m.msg) + "</div><time datetime='" + new Date(m.t).toISOString() + "'>" + ago(m.t) + "</time></li>";
+        var id = m.id + "|" + (m.pending ? "p" : "a"), isNew = Object.keys(wallSeen).length && !wallSeen[id]; wallSeen[id] = 1;
+        return "<li class='" + (isNew ? "new" : "") + (m.pending ? " pend" : "") + "'><div class='who2'>" + esc(m.name || "Anonymous") + " said:</div><div class='msg'>" + esc(m.msg) + "</div><time datetime='" + new Date(m.t).toISOString() + "'>" + ago(m.t) + "</time>" +
+          (m.pending ? "<div class='pendnote'>Waiting for approval · only you can see this</div>" : "") + "</li>";
       }).join("");
       if (!Object.keys(wallSeen).length) wallSeen["_"] = 1;
     });
@@ -1135,13 +1154,13 @@
   $("fbSend").addEventListener("click", function () {
     var msg = $("fbMsg").value.trim(), name = $("fbName").value.trim().replace(/\s+/g, " ");
     if (msg.length < 3) { $("fbMsg").focus(); toast("Please type your message first"); return; }
-    var btn = this; btn.disabled = true;
-    wallSend({ name: name || "Anonymous", msg: msg, t: Date.now() }).then(function () {
+    var btn = this; btn.disabled = true; btn.textContent = "Sending…";
+    wallSend({ name: name, msg: msg, t: Date.now() }).then(function () {
       $("fbForm").hidden = true; $("fbThanks").hidden = false;
       $("fbName").value = ""; $("fbMsg").value = ""; $("fbCount").textContent = "0 / 500";
       renderWall();
-      setTimeout(function () { btn.disabled = false; fbClose(); }, 1800);
-    });
+      setTimeout(function () { btn.disabled = false; btn.textContent = "Send"; fbClose(); }, 2600);
+    }).catch(function (err) { btn.disabled = false; btn.textContent = "Send"; toast(err.message); });
   });
 
   function renderAll() { renderSummary(); renderBets(); renderAnalysis(); renderWelcome(); }
