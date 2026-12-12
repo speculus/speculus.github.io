@@ -241,7 +241,14 @@ nav.main ul a { white-space: nowrap; }
 }
 /* The Punter's Ledger Tool menu item: red FREE badge; phones show just "Ledger" (12 Dec 2026) */
 nav.main ul a .nav-free { display: inline-block; margin-left: 6px; padding: 3px 5px 2px; border-radius: 2px; background: #d10000; color: #ffffff; font-size: 11px; letter-spacing: .08em; vertical-align: 2px; }
-@media (max-width: 600px) { nav.main ul a .nl-long { display: none; } }
+@media (max-width: 600px) {   /* phones: items that fit share out the spare width (site.js sets --nav-xpad), so there is no empty gap */
+  nav.main ul a { padding-left: calc(10px + var(--nav-xpad, 0px)); padding-right: calc(10px + var(--nav-xpad, 0px)); }
+}
+@media (max-width: 600px) {   /* phones: PUNTER'S small, stacked above LEDGER(TM) FREE, same height as the other items */
+  nav.main ul a.ledger { padding-top: 6px; padding-bottom: 6px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  nav.main ul a.ledger .nl-top { display: block; font-size: 10px; line-height: 1; letter-spacing: .16em; margin-bottom: 3px; }
+  nav.main ul a.ledger .nl-row { display: block; line-height: 1; }
+}
 /* When the menu is wider than the screen (phones): gold "›" and "‹" BUTTONS at the ends. Tapping slides the menu
    (owner, 12 Dec 2026: the "›" must actually work, not just be a hint). site.js adds the buttons and sets .more / .less
    while there are items hidden to the right / left, and --navul-h to the menu row's height. */

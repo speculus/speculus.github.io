@@ -93,10 +93,21 @@ if (navBar && navList && navInner) {
       toLeft.style.width = Math.max(MIN, firstWhole) + 'px';
     }
   };
+  // Phones: spread the items that fit evenly across the bar (owner, 12 Dec 2026: a wide empty green gap before the
+  // arrow looked off). Worked out once per screen size, not while sliding, so the menu doesn't jump.
+  const fit = () => {
+    navList.style.setProperty('--nav-xpad', '0px');
+    const W = navList.clientWidth, MIN = 44;
+    if (window.innerWidth > 600 || navList.scrollWidth <= W + 1) return;
+    let x = 0, k = 0;
+    for (const a of navList.querySelectorAll('a')) { const w = a.getBoundingClientRect().width; if (x + w <= W - MIN) { x += w; k++; } else break; }
+    if (k) navList.style.setProperty('--nav-xpad', ((W - MIN - x) / k / 2).toFixed(2) + 'px');
+  };
+  const refit = () => { fit(); ends(); };
   navList.addEventListener('scroll', ends, { passive: true });
-  window.addEventListener('resize', ends);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ends);   // item widths change once the fonts load
-  ends();
+  window.addEventListener('resize', refit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);   // item widths change once the fonts load
+  refit();
 }
 
 // Menu: highlight the section on screen (home page) or the current page
