@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Your Performance (DESIGN DRAFT) · Prakash Gosavi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Playfair+Display:wght@700;900&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --head: 'Playfair Display', Georgia, serif;
+    --body: 'Source Serif 4', Georgia, serif;
+    --label: 'Oswald', 'Arial Narrow', sans-serif;
+    --paper: #ffffff; --paper-2: #eef3ef; --ink: #0d0d0d; --ink-soft: #3f4a43; --hair: #c9d3cc;
+    --green: #0b4a2b; --gold: #d4af37;
+    --win-bg: #e2f1e6; --win-fg: #0b4a2b; --lose-bg: #f6e0dc; --lose-fg: #9b2a1c;
+    --wait-bg: #f7ecc6; --wait-fg: #6f5300; --grey-bg: #eceeed; --grey-fg: #4a4f4c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 19px/1.6 var(--body); }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+  h1, h2, h3 { font-family: var(--head); font-weight: 900; line-height: 1.15; }
+  .draft { background: var(--gold); color: #000; text-align: center; font: 600 15px/1.4 var(--label); letter-spacing: .08em; text-transform: uppercase; padding: 8px 12px; }
+  header.top { background: var(--green); color: #fff; }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+  header.top h1 { margin: 0; font-size: clamp(28px, 5vw, 42px); }
+  header.top h1 small { display: block; font: 500 14px/1.3 var(--label); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+  .who { font: 500 15px/1.3 var(--label); letter-spacing: .06em; text-align: right; }
+  .who button { margin-left: 8px; }
+
+  nav.tabs { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 3px double var(--ink); box-shadow: 0 4px 10px -8px rgba(0,0,0,.4); }
+  nav.tabs .wrap { display: flex; gap: 0; overflow-x: auto; padding: 0; }
+  nav.tabs button { flex: 1 0 auto; background: none; border: 0; padding: 15px 18px; font: 600 16px/1 var(--label); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; color: var(--ink); }
+  nav.tabs button.on { background: var(--ink); color: #fff; }
+
+  section.view { display: none; padding: 26px 0 50px; }
+  section.view.on { display: block; }
+  .label { font: 600 14px/1.4 var(--label); letter-spacing: .14em; text-transform: uppercase; color: var(--green); margin: 0 0 6px; }
+
+  .btn { display: inline-block; padding: 13px 22px; background: var(--green); color: #fff; border: 2px solid var(--green); font: 600 16px/1 var(--label); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; text-decoration: none; }
+  .btn:hover { background: var(--ink); border-color: var(--ink); }
+  .btn.alt { background: #fff; color: var(--ink); border-color: var(--ink); }
+  .btn.alt:hover { background: var(--ink); color: #fff; }
+  .btn.small { padding: 9px 14px; font-size: 14px; }
+  .btn.danger { background: #fff; color: var(--lose-fg); border-color: var(--lose-fg); }
+  .btn.gold { background: var(--gold); border-color: var(--gold); color: #000; }
+
+  /* Summary tiles */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .tile { border: 2px solid var(--ink); padding: 14px 16px; background: #fff; }
+  .tile .k { font: 600 14px/1.3 var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+  .tile .v { font: 900 34px/1.15 var(--head); margin-top: 4px; }
+  .tile .s { font-size: 16px; color: var(--ink-soft); }
+  .tile.big { grid-column: span 2; background: var(--paper-2); }
+  .tile.big .v { font-size: 48px; }
+  .up { color: var(--win-fg); } .down { color: var(--lose-fg); }
+
+  .panel { border: 2px solid var(--ink); padding: 18px 20px; margin-top: 22px; background: #fff; }
+  .panel h2 { margin: 0 0 4px; font-size: 28px; }
+  .panel .sub { margin: 0 0 12px; color: var(--ink-soft); font-size: 17px; }
+
+  /* Chart */
+  .chart { position: relative; }
+  .chart svg { width: 100%; height: 280px; display: block; }
+  .chart .tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--ink); padding: 8px 12px; font-size: 15px; line-height: 1.4; box-shadow: 0 4px 12px rgba(0,0,0,.15); display: none; white-space: nowrap; }
+  .chart .tip b { font-family: var(--head); font-size: 18px; }
+
+  /* Tables */
+  table.t { width: 100%; border-collapse: collapse; font-size: 17px; }
+  table.t th { text-align: left; font: 600 14px/1.3 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); padding: 8px; border-bottom: 2px solid var(--ink); white-space: nowrap; }
+  table.t td { padding: 10px 8px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+  table.t td.num, table.t th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font: 600 14px/1.4 var(--label); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  .pill.won { background: var(--win-bg); color: var(--win-fg); }
+  .pill.lost { background: var(--lose-bg); color: var(--lose-fg); }
+  .pill.pending { background: var(--wait-bg); color: var(--wait-fg); }
+  .pill.wd, .pill.void { background: var(--grey-bg); color: var(--grey-fg); }
+  .pill.dh { background: #dfe9f6; color: #1d4a7a; }
+
+  /* Form */
+  form.bet { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 16px; }
+  .f { display: flex; flex-direction: column; }
+  .f.w2 { grid-column: span 2; } .f.w4 { grid-column: 1 / -1; }
+  .f label { font: 600 14px/1.3 var(--label); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 5px; }
+  .f input, .f select, .f textarea { font: 400 19px/1.3 var(--body); padding: 11px 12px; border: 2px solid var(--ink); background: #fff; width: 100%; border-radius: 0; }
+  .f input:focus, .f select:focus, .f textarea:focus { outline: 3px solid var(--gold); outline-offset: 0; }
+  .f .hint { font-size: 15px; color: var(--ink-soft); margin-top: 4px; }
+  .seg { display: flex; border: 2px solid var(--ink); }
+  .seg button { flex: 1; padding: 11px 6px; border: 0; background: #fff; font: 600 16px/1.2 var(--label); letter-spacing: .06em; cursor: pointer; }
+  .seg button + button { border-left: 2px solid var(--ink); }
+  .seg button.on { background: var(--green); color: #fff; }
+  .finder { grid-column: 1 / -1; background: var(--green); color: #fff; padding: 16px 18px 14px; }
+  .finder > label { display: block; font: 700 22px/1.2 var(--head); margin-bottom: 8px; }
+  .finder input { width: 100%; font: 600 22px/1.3 var(--body); padding: 13px 14px; border: 3px solid var(--gold); border-radius: 0; background: #fff; }
+  .finder input:focus { outline: 3px solid #fff; }
+  .finder input:disabled { background: #dfe7e1; border-color: #9fb3a6; }
+  .findnote { margin-top: 8px; font-size: 16px; color: #e8f0ea; }
+  .findnote b { color: #fff; }
+  .findnote .done { display: block; margin-top: 2px; color: var(--gold); font: 600 18px/1.4 var(--body); }
+  .findnote .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+  .findnote .chips button { padding: 8px 14px; border: 2px solid var(--gold); background: transparent; color: #fff; font: 600 16px/1 var(--label); letter-spacing: .06em; cursor: pointer; }
+  .finder.none { background: var(--paper-2); color: var(--ink); }
+  .finder.none .findnote { color: var(--ink-soft); }
+  .finder.none .findnote .chips button { color: var(--ink); border-color: var(--ink); }
+  .pick { position: relative; }
+  .sugg .rc { min-width: 58px; font: 700 15px/1.25 var(--label); letter-spacing: .04em; color: var(--green); text-transform: uppercase; }
+  .sugg .rc b { display: block; font: 900 20px/1.1 var(--head); letter-spacing: 0; }
+  .sugg small b { color: var(--ink); }
+  .sugg { display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 30; background: #fff; border: 2px solid var(--ink); border-top: 0; max-height: min(360px, 45vh); overflow-y: auto; box-shadow: 0 10px 20px rgba(0,0,0,.18); }
+  .sugg.on { display: block; }
+  .sugg button { display: flex; gap: 12px; align-items: baseline; width: 100%; text-align: left; padding: 11px 12px; border: 0; border-bottom: 1px solid var(--hair); background: #fff; font: 700 18px/1.3 var(--body); cursor: pointer; }
+  .sugg button:hover, .sugg button.hi { background: var(--win-bg); }
+  .sugg .no { font: 700 18px/1.3 var(--head); color: var(--green); min-width: 34px; }
+  .sugg small { display: block; font: 400 15px/1.3 var(--body); color: var(--ink-soft); }
+  .sugg .head { padding: 7px 12px; font: 600 13px/1.3 var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); background: var(--paper-2); }
+  /* Race-day calendar */
+  .calwrap { position: relative; }
+  .datebtn { text-align: left; font: 400 19px/1.3 var(--body); padding: 11px 12px; border: 2px solid var(--ink); background: #fff; cursor: pointer; width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .datebtn::after { content: "▾"; font-size: 16px; }
+  .datebtn:focus { outline: 3px solid var(--gold); }
+  .cal { display: none; position: absolute; z-index: 40; top: 100%; left: 0; margin-top: 4px; width: 380px; max-width: calc(100vw - 40px); background: #fff; border: 2px solid var(--ink); box-shadow: 0 12px 28px rgba(0,0,0,.22); padding: 12px; }
+  .cal.on { display: block; }
+  .cal .ch { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .cal .ch b { font: 900 21px/1.2 var(--head); }
+  .cal .ch button { width: 44px; height: 40px; border: 2px solid var(--ink); background: #fff; font: 700 20px/1 var(--body); cursor: pointer; }
+  .cal .ch button:disabled { opacity: .3; cursor: default; }
+  .cal .g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .cal .wd { text-align: center; font: 600 12px/1.6 var(--label); letter-spacing: .06em; color: var(--ink-soft); text-transform: uppercase; }
+  .cal .d { min-height: 50px; border: 0; background: #fff; color: #b3bab5; font: 400 16px/1 var(--body); cursor: pointer; padding: 5px 0 4px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; }
+  .cal .d:hover { background: var(--paper-2); }
+  .cal .d.race { background: var(--win-bg); color: var(--ink); font-weight: 700; }
+  .cal .d.race:hover { background: #cfe6d6; }
+  .cal .d small { font: 600 9.5px/1.15 var(--label); letter-spacing: .02em; color: var(--green); text-transform: uppercase; }
+  .cal .d.today { box-shadow: inset 0 0 0 2px var(--gold); }
+  .cal .d.sel { background: var(--green); color: #fff; }
+  .cal .d.sel small { color: var(--gold); }
+  .cal .d.blank { visibility: hidden; }
+  .cal .key { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 14px; color: var(--ink-soft); }
+  .cal .key i { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; margin-right: 5px; }
+  .samplenote { display: none; background: #fff3cd; border: 2px dashed var(--wait-fg); padding: 12px 16px; margin-bottom: 18px; font-size: 18px; }
+  .samplenote b { color: var(--lose-fg); }
+  .samplenote .btn { margin-top: 8px; display: block; width: fit-content; }
+  body.sample .samplenote { display: block; }
+  .taxbar { display: flex; gap: 14px 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; border: 3px solid var(--gold); background: #fffaf0; padding: 14px 18px; margin-bottom: 18px; }
+  .taxbar .tb-text { flex: 1 1 320px; font-size: 17px; color: var(--ink-soft); }
+  .taxbar .tb-text b { display: block; font: 900 24px/1.2 var(--head); color: var(--ink); }
+  .taxbar .tb-pick { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+  .taxbar .seg button { padding: 11px 14px; font-size: 18px; }
+  .tb-other { font: 600 15px/1 var(--label); letter-spacing: .06em; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+  .tb-other input { width: 84px; font: 600 19px/1.2 var(--body); padding: 9px 8px; border: 2px solid var(--ink); }
+  .tb-other input.on { background: var(--green); color: #fff; }
+  table.t tr.cur td { background: #fffaf0; }
+  table.t tr.cur td:first-child { box-shadow: inset 5px 0 0 var(--gold); }
+  .verdict { font-size: 19px; margin: 0 0 12px; padding: 10px 14px; background: var(--paper-2); border-left: 6px solid var(--green); }
+  .verdict.bad { border-left-color: var(--lose-fg); }
+  .preview { grid-column: 1 / -1; background: var(--paper-2); border-left: 6px solid var(--gold); padding: 12px 16px; font-size: 18px; }
+  .actions { grid-column: 1 / -1; display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* Filters */
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-bottom: 14px; }
+  .filters .f { min-width: 150px; flex: 1; }
+  .filters .f input, .filters .f select { font-size: 17px; padding: 9px 10px; }
+
+  .bt { display: flex; gap: 0; flex-wrap: wrap; border: 2px solid var(--ink); margin-bottom: 14px; }
+  .bt button { flex: 1 0 auto; border: 0; background: #fff; padding: 11px 14px; font: 600 15px/1 var(--label); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+  .bt button.on { background: var(--green); color: #fff; }
+
+  .note { font-size: 16px; color: var(--ink-soft); }
+  .empty { text-align: center; padding: 30px 10px; color: var(--ink-soft); }
+  .row-actions button { background: none; border: 0; color: var(--green); font: 600 14px/1 var(--label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; padding: 4px 6px; text-decoration: underline; }
+
+  .welcome { border: 2px solid var(--gold); border-top-width: 6px; background: var(--paper-2); padding: 20px 22px; margin-bottom: 22px; }
+  .welcome h2 { margin: 0 0 8px; font-size: 32px; }
+  .welcome p { margin: 0 0 16px; }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 20px; font: 500 17px/1.3 var(--label); letter-spacing: .04em; z-index: 200; display: none; }
+
+  /* Phone */
+  @media (max-width: 760px) {
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .tile .v { font-size: 26px; } .tile.big .v { font-size: 38px; }
+    form.bet { grid-template-columns: 1fr 1fr; }
+    .f.w2 { grid-column: 1 / -1; }
+    .who { text-align: left; }
+    .taxbar { padding: 12px 14px; }
+    .taxbar .tb-pick { width: 100%; }
+    .taxbar .seg { flex: 1 1 100%; }
+    .taxbar .seg button { padding: 11px 2px; font-size: 17px; }
+    table.grp .opt { display: none; }
+    table.grp { font-size: 16px; } table.grp td, table.grp th { padding-left: 4px; padding-right: 4px; } table.grp th { font-size: 13px; letter-spacing: .03em; white-space: normal; }
+    nav.tabs .wrap { flex-wrap: wrap; }
+    nav.tabs .lg { display: none; }
+    nav.tabs button span { pointer-events: none; }
+    nav.tabs button { flex: 1 0 30%; padding: 13px 8px; font-size: 15px; border-bottom: 1px solid var(--hair); }
+    /* bets table becomes cards */
+    table.bets thead { display: none; }
+    table.bets, table.bets tbody, table.bets tr, table.bets td { display: block; width: 100%; }
+    table.bets tr { border: 2px solid var(--ink); margin-bottom: 12px; padding: 10px 12px; }
+    table.bets td { border: 0; padding: 2px 0; text-align: left !important; }
+    table.bets td[data-k]::before { content: attr(data-k) ": "; font: 600 13px/1 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+    table.bets td.horse { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="draft">Design draft · private preview · not public yet</div>
+
+<header class="top">
+  <div class="wrap">
+    <h1><small>Prakash Gosavi · Free record book for punters</small>Your Performance</h1>
+    <div class="who">Free · no sign-up<br>Your bets stay on your own phone or computer</div>
+  </div>
+</header>
+
+<nav class="tabs"><div class="wrap">
+  <button data-v="summary" class="on"><span class="lg">Your </span>Summary</button>
+  <button data-v="add">+ Add a Bet</button>
+  <button data-v="bets"><span class="lg">All </span>Your Bets</button>
+  <button data-v="analysis">What Works</button>
+  <button data-v="settings">Settings</button>
+</div></nav>
+
+<main class="wrap">
+
+  <!-- SUMMARY -->
+  <section class="view on" id="v-summary">
+    <div class="welcome" id="welcome">
+      <h2>Keep an honest record of every bet</h2>
+      <p>See what really makes you money: which centre, which jockey, which odds. Then choose an imaginary tax level, 0%, 10%, 40% or any other, and see whether your bets would still make money at that level. No sign-up, nothing to pay. Your bets are kept only in this browser, on this device, and nobody else can see them.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn" id="w-add">Add your first bet</button>
+        <button class="btn gold" id="w-demo">Just try it with made-up sample bets</button>
+      </div>
+    </div>
+    <div id="hasBets">
+    <div class="samplenote"><b>These are MADE-UP sample bets.</b> They are here only to show how this page works. They are not any person’s real betting figures. <button type="button" class="btn small alt" data-clear-sample>Delete the samples and start your own</button></div>
+    <div class="taxbar">
+      <div class="tb-text"><b>Your imaginary tax level</b>Pick the imaginary tax level at which you think you could make money at this game. Once you choose the imaginary level of tax, every figure on this page will be worked out at this level.</div>
+      <div class="tb-pick">
+        <div class="seg" id="taxSeg"><button type="button" data-val="0">0%</button><button type="button" data-val="10">10%</button><button type="button" data-val="20">20%</button><button type="button" data-val="30">30%</button><button type="button" data-val="40">40%</button></div>
+        <label class="tb-other">or type <input type="number" id="taxOther" min="0" max="100" step="0.5" inputmode="decimal">%</label>
+      </div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="panel">
+      <h2>Your betting bank</h2>
+      <p class="sub">Your bank after every settled bet. The dotted line is your starting capital.</p>
+      <div class="chart" id="chart"><svg></svg><div class="tip"></div></div>
+    </div>
+    <div class="panel">
+      <h2>What if the tax were different?</h2>
+      <p class="sub">The same bets, worked out at other tax levels.</p>
+      <p class="verdict" id="breakEven"></p>
+      <div class="scroll" id="taxCompare"></div>
+    </div>
+    <div class="panel">
+      <h2>Waiting for result</h2>
+      <p class="sub">Bets not settled yet. Tap “Result” to settle one.</p>
+      <div class="scroll" id="pendingList"></div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ADD / EDIT -->
+  <section class="view" id="v-add">
+    <p class="label" id="formLabel">New bet</p>
+    <h2 style="margin:0 0 16px;font-size:34px" id="formTitle">Add a bet</h2>
+    <form class="bet" id="betForm" autocomplete="off">
+      <div class="f calwrap"><label for="dateBtn">Date</label>
+        <input type="hidden" id="b-date">
+        <button type="button" class="datebtn" id="dateBtn" aria-haspopup="dialog"></button>
+        <div class="cal" id="cal" role="dialog" aria-label="Choose the race day"></div></div>
+      <div class="f"><label for="b-centre">Centre</label>
+        <select id="b-centre"><option>Mumbai</option><option>Pune</option><option>Bengaluru</option><option>Hyderabad</option><option>Kolkata</option><option>Mysuru</option><option>Other</option></select></div>
+      <div class="finder" id="finder">
+        <label for="b-find">Find your horse or jockey</label>
+        <div class="pick"><input id="b-find" type="search" placeholder="type 3 letters, e.g. MOO or UMESH" autocomplete="off" enterkeyhint="search"><div class="sugg" id="sugg"></div></div>
+        <div class="findnote" id="findNote"></div>
+      </div>
+
+      <div class="f"><label for="b-race">Race no.</label><input type="number" id="b-race" min="1" max="15" inputmode="numeric" required></div>
+      <div class="f"><label for="b-hno">Horse no.</label><input type="number" id="b-hno" min="1" max="30" inputmode="numeric"></div>
+      <div class="f w2"><label for="b-horse">Horse name</label><input id="b-horse" list="dl-horse" required></div>
+      <div class="f"><label for="b-jockey">Jockey</label><input id="b-jockey" list="dl-jockey"></div>
+      <div class="f"><label for="b-trainer">Trainer</label><input id="b-trainer" list="dl-trainer"></div>
+
+      <div class="f"><label>Bet type</label><div class="seg" id="b-type"><button type="button" data-val="Win" class="on">Win</button><button type="button" data-val="Place">Place</button></div></div>
+      <div class="f"><label for="b-stake">Amount risked (Rs)</label><input type="number" id="b-stake" min="1" step="1" inputmode="numeric" required></div>
+      <div class="f"><label for="b-odds">Odds</label><input id="b-odds" placeholder="e.g. 5/2, 7/4, evens, 3" required><span class="hint" id="oddsHint">Written as “to 1”: 3 means 3/1</span></div>
+      <div class="f"><label for="b-taxrate">Your tax level (%)</label><input type="number" id="b-taxrate" min="0" max="100" step="0.5" inputmode="decimal"><span class="hint">imaginary; the same for all your bets</span></div>
+
+      <div class="f w2"><label for="b-result">Result</label>
+        <select id="b-result">
+          <option value="pending">Waiting for result</option>
+          <option value="won">Won</option>
+          <option value="lost">Lost</option>
+          <option value="dh2">Dead-heat (2 horses)</option>
+          <option value="dh3">Dead-heat (3 horses)</option>
+          <option value="wd">Withdrawn (money back)</option>
+          <option value="void">Race cancelled / void (money back)</option>
+        </select></div>
+      <div class="f w4"><label for="b-notes">Notes (why you bet)</label><input id="b-notes" placeholder="optional: paddock looks, market move, tip..."></div>
+
+      <div class="preview" id="betPreview"></div>
+      <div class="actions">
+        <button class="btn" type="submit" id="saveBtn">Save bet</button>
+        <button class="btn alt" type="button" id="saveAnother">Save &amp; add another in this race</button>
+        <button class="btn alt" type="button" id="cancelEdit" style="display:none">Cancel</button>
+      </div>
+    </form>
+    <datalist id="dl-horse"></datalist><datalist id="dl-jockey"></datalist><datalist id="dl-trainer"></datalist>
+  </section>
+
+  <!-- ALL BETS -->
+  <section class="view" id="v-bets">
+    <div class="samplenote"><b>These are MADE-UP sample bets.</b> They are not any person’s real betting figures. <button type="button" class="btn small alt" data-clear-sample>Delete the samples and start your own</button></div>
+    <div class="filters">
+      <div class="f"><label for="q">Search</label><input id="q" placeholder="horse, jockey, trainer"></div>
+      <div class="f"><label for="fc">Centre</label><select id="fc"><option value="">All</option></select></div>
+      <div class="f"><label for="fr">Result</label><select id="fr"><option value="">All</option><option value="won">Won</option><option value="lost">Lost</option><option value="pending">Waiting</option><option value="dh">Dead-heat</option><option value="wd">Withdrawn / void</option></select></div>
+      <div class="f"><label for="ffrom">From</label><input type="date" id="ffrom"></div>
+      <div class="f"><label for="fto">To</label><input type="date" id="fto"></div>
+    </div>
+    <p class="note" id="betsCount"></p>
+    <div class="scroll" id="betsTable"></div>
+  </section>
+
+  <!-- ANALYSIS -->
+  <section class="view" id="v-analysis">
+    <div class="samplenote"><b>These are MADE-UP sample bets.</b> They are not any person’s real betting figures. <button type="button" class="btn small alt" data-clear-sample>Delete the samples and start your own</button></div>
+    <h2 style="margin:0 0 6px;font-size:34px">What works for you?</h2>
+    <p class="sub" style="color:var(--ink-soft);margin:0 0 16px">Your settled bets grouped different ways. Look for groups with a profit over many bets, not just a lucky few.</p>
+    <div class="bt" id="groupBtns">
+      <button data-g="centre" class="on">Centre</button>
+      <button data-g="jockey">Jockey</button>
+      <button data-g="trainer">Trainer</button>
+      <button data-g="odds">Odds range</button>
+      <button data-g="type">Win / Place</button>
+      <button data-g="month">Month</button>
+      <button data-g="stake">Stake size</button>
+    </div>
+    <div class="scroll" id="groupTable"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="v-settings">
+    <div class="panel" style="margin-top:0">
+      <h2>Starting capital</h2>
+      <p class="sub">The money you set aside for betting. Everything is measured against this.</p>
+      <form class="bet" id="capForm">
+        <div class="f"><label for="s-cap">Starting capital (Rs)</label><input type="number" id="s-cap" min="0" inputmode="numeric"></div>
+        <div class="f"><label for="s-capdate">From date</label><input type="date" id="s-capdate"></div>
+        <div class="f w2"><label for="s-taxon">Your imaginary tax is paid on</label>
+          <select id="s-taxon"><option value="stake">The stake, at the time of the bet</option><option value="win">The winnings only</option></select>
+          <span class="hint">Withdrawn and void bets get the stake and tax back.</span></div>
+        <div class="actions"><button class="btn" type="submit">Save settings</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Keep a copy</h2>
+      <p class="sub">Download your bets for Excel, or keep a backup file.</p>
+      <div class="actions" style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn alt" id="exportCsv">Download for Excel (CSV)</button>
+        <button class="btn alt" id="exportJson">Download backup</button>
+        <label class="btn alt" style="cursor:pointer">Restore backup<input type="file" id="importJson" accept=".json" hidden></label>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Play with it</h2>
+      <p class="sub">Load 60 made-up bets to see how the page works, then delete them and start your own book. Loading the samples replaces any bets in this browser, so download a backup first if you have real ones.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn gold" id="loadDemo">Fill with 60 made-up sample bets</button>
+        <button class="btn danger" id="wipe">Delete all bets</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Where are your bets kept?</h2>
+      <p class="sub" style="margin:0">Only in this browser on this device. Nothing is sent to our website. Clearing your browser history can wipe the book, and it won’t appear on your other phone or computer, so download a backup now and then and restore it on the other device if you need to.</p>
+    </div>
+    <p class="note" style="margin-top:22px">This is a record book only. Prakash Gosavi does not take or place bets.</p>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="cards.js"></script>
+<script>
+(function () {
+  "use strict";
+  var KEY = "pg-betbook-draft-v1";
+  var state = load();
+  var editingId = null;
+
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.bets) return s; } catch (e) {}
+    return { capital: 50000, capDate: today(), taxOn: "stake", taxRate: 10, bets: [] };
+  }
+  if (state.taxRate == null) state.taxRate = 10;
+  function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+  function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function rs(n, sign) {
+    var neg = n < 0; n = Math.round(Math.abs(n));
+    var s = String(n), last3 = s.slice(-3), rest = s.slice(0, -3);
+    if (rest) last3 = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + "," + last3;
+    return (neg ? "−" : (sign && n > 0 ? "+" : "")) + "Rs " + last3;
+  }
+  function pct(n) { return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(1) + "%"; }
+  function cls(n) { return n > 0 ? "up" : n < 0 ? "down" : ""; }
+  function fmtDate(iso) { var d = new Date(iso + "T00:00"); return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }
+  function toast(msg) { var t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(function () { t.style.display = "none"; }, 2200); }
+
+  /* ---------- Odds: "5/2", "5-2", "7 to 4", "evens", "3" (= 3/1). Returns profit per Rs 1 ---------- */
+  function parseOdds(txt) {
+    if (txt == null) return NaN;
+    var s = String(txt).trim().toLowerCase();
+    if (/^ev(en)?s?$/.test(s)) return 1;
+    var m = s.match(/^(\d+(?:\.\d+)?)\s*(?:\/|-|to)\s*(\d+(?:\.\d+)?)$/);
+    if (m) return +m[2] > 0 ? +m[1] / +m[2] : NaN;
+    if (/^\d+(\.\d+)?$/.test(s)) return +s;
+    return NaN;
+  }
+
+  /* ---------- Money for one bet ---------- */
+  function calc(b, ratePct) {
+    var stake = +b.stake || 0, o = parseOdds(b.odds), rate = (ratePct == null ? +state.taxRate || 0 : ratePct) / 100;
+    var taxStake = state.taxOn === "stake" ? stake * rate : 0;
+    var r = { outlay: stake + taxStake, tax: 0, ret: 0, pl: 0, settled: true };
+    if (b.result === "pending") { r.settled = false; r.tax = taxStake; return r; }
+    if (b.result === "wd" || b.result === "void") { r.outlay = 0; return r; }
+    var gross = 0;
+    if (b.result === "won") gross = stake * (1 + o);
+    else if (b.result === "dh2") gross = (stake / 2) * (1 + o);
+    else if (b.result === "dh3") gross = (stake / 3) * (1 + o);
+    var profit = gross - stake, taxWin = 0;
+    if (state.taxOn === "win" && profit > 0) taxWin = profit * rate;
+    r.tax = taxStake + taxWin;
+    r.ret = gross - taxWin;
+    r.pl = gross - stake - taxStake - taxWin;
+    return r;
+  }
+
+  function sorted(bets) {
+    return bets.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.race - b.race) || (a.created - b.created); });
+  }
+
+  /* ---------- Stats over a list ---------- */
+  function stats(list, ratePct) {
+    var s = { n: 0, settled: 0, wins: 0, staked: 0, pl: 0, tax: 0, winOdds: 0, pending: 0, pendingAmt: 0 };
+    list.forEach(function (b) {
+      var c = calc(b, ratePct); s.n++;
+      if (!c.settled) { s.pending++; s.pendingAmt += c.outlay; return; }
+      if (b.result === "wd" || b.result === "void") return;
+      s.settled++; s.staked += c.outlay; s.pl += c.pl; s.tax += c.tax;
+      if (b.result === "won" || b.result === "dh2" || b.result === "dh3") { s.wins++; s.winOdds += parseOdds(b.odds); }
+    });
+    s.strike = s.settled ? s.wins / s.settled * 100 : 0;
+    s.roi = s.staked ? s.pl / s.staked * 100 : 0;
+    s.avgWinOdds = s.wins ? s.winOdds / s.wins : 0;
+    return s;
+  }
+
+  function bankSeries() {
+    var bank = +state.capital || 0, pts = [], peak = bank, dd = 0, run = 0, worstRun = 0;
+    sorted(state.bets).forEach(function (b) {
+      var c = calc(b);
+      if (!c.settled || b.result === "wd" || b.result === "void") return;
+      bank += c.pl; pts.push({ bank: bank, b: b, pl: c.pl });
+      if (bank > peak) peak = bank;
+      if (peak - bank > dd) dd = peak - bank;
+      if (c.pl < 0) { run++; if (run > worstRun) worstRun = run; } else run = 0;
+    });
+    return { pts: pts, bank: bank, peak: peak, dd: dd, worstRun: worstRun, run: run };
+  }
+
+  /* ---------- Render: summary ---------- */
+  function renderSummary() {
+    var s = stats(state.bets), bs = bankSeries(), cap = +state.capital || 0;
+    var growth = cap ? (bs.bank - cap) / cap * 100 : 0;
+    $("tiles").innerHTML =
+      tile("Bank now", rs(bs.bank), "Started with " + rs(cap) + " on " + fmtDate(state.capDate) + (cap ? " · <b class='" + cls(growth) + "'>" + pct(growth) + "</b>" : ""), "big") +
+      tile("Profit / loss", "<span class='" + cls(s.pl) + "'>" + rs(s.pl, true) + "</span>", "after tax") +
+      tile("Return on money risked", "<span class='" + cls(s.roi) + "'>" + pct(s.roi) + "</span>", rs(s.staked) + " risked in all") +
+      tile("Bets settled", s.settled, s.pending ? s.pending + " waiting for result" : "none waiting") +
+      tile("Winners", s.wins, "strike rate " + s.strike.toFixed(1) + "%") +
+      tile("Average winning odds", s.wins ? s.avgWinOdds.toFixed(2) + "/1" : "–", "") +
+      tile("Imaginary tax at " + state.taxRate + "%", rs(s.tax), state.taxOn === "stake" ? "on every stake" : "on winnings only") +
+      tile("Worst fall from top", "<span class='" + (bs.dd ? "down" : "") + "'>" + rs(bs.dd) + "</span>", "highest bank " + rs(bs.peak)) +
+      tile("Longest losing run", bs.worstRun + " bets", bs.run ? "current: " + bs.run + " losers in a row" : "last bet was not a loser");
+    drawChart(bs.pts, cap);
+
+    renderTaxBar();
+    var levels = [0, 10, 20, 30, 40], cur = +state.taxRate;
+    if (levels.indexOf(cur) < 0) { levels.push(cur); levels.sort(function (a, b) { return a - b; }); }
+    var rows = levels.map(function (lv) { return [lv, stats(state.bets, lv)]; });
+    var h = "<table class='t grp'><thead><tr><th>Tax level</th><th class='num opt'>Tax</th><th class='num'>Profit / loss</th><th class='num'>Return</th><th class='num'>Bank now</th></tr></thead><tbody>";
+    rows.forEach(function (r) {
+      var st = r[1];
+      h += "<tr class='" + (r[0] === cur ? "cur" : "") + "'><td><b>" + r[0] + "%</b>" + (r[0] === cur ? " ← yours" : "") + "</td><td class='num opt'>" + rs(st.tax) + "</td><td class='num " + cls(st.pl) + "'><b>" + rs(st.pl, true) + "</b></td><td class='num " + cls(st.roi) + "'>" + pct(st.roi) + "</td><td class='num'>" + rs((+state.capital || 0) + st.pl) + "</td></tr>";
+    });
+    $("taxCompare").innerHTML = h + "</tbody></table>";
+    // Break-even: profit falls in a straight line as the tax rises
+    var p0 = rows[0][1].pl, base = 0;
+    state.bets.forEach(function (b) {
+      var c0 = calc(b, 0); if (!c0.settled || b.result === "wd" || b.result === "void") return;
+      base += state.taxOn === "stake" ? +b.stake : Math.max(0, c0.pl);
+    });
+    var be = $("breakEven");
+    if (!rows[0][1].settled) { be.style.display = "none"; }
+    else if (p0 <= 0) { be.style.display = ""; be.className = "verdict bad"; be.innerHTML = "These bets <b>lose money even with no tax at all</b>. The bets themselves need to improve first."; }
+    else { var bt = base ? p0 / base * 100 : Infinity; be.style.display = ""; be.className = "verdict" + (bt <= cur ? " bad" : "");
+      be.innerHTML = bt === Infinity || bt >= 100 ? "These bets stay in profit at any tax level." :
+        "These bets stay in profit as long as the tax is <b>below " + bt.toFixed(1) + "%</b>. " + (bt > cur ? "Your level of " + cur + "% is inside that." : "At your level of " + cur + "% they lose money."); }
+
+    var pend = sorted(state.bets.filter(function (b) { return b.result === "pending"; }));
+    $("pendingList").innerHTML = pend.length ? betsTableHtml(pend, true) : "<p class='empty'>No bets waiting.</p>";
+  }
+  function renderTaxBar() {
+    var cur = String(+state.taxRate), preset = false;
+    $("taxSeg").querySelectorAll("button").forEach(function (b) { var on = b.dataset.val === cur; if (on) preset = true; b.classList.toggle("on", on); });
+    $("taxOther").value = preset ? "" : cur; $("taxOther").classList.toggle("on", !preset);
+    $("b-taxrate").value = cur;
+  }
+  function setTaxRate(v) {
+    v = Math.max(0, Math.min(100, +v || 0)); if (v === +state.taxRate) return;
+    state.taxRate = v; save(); renderAll(); updatePreview(); toast("Tax level now " + v + "%");
+  }
+  $("taxSeg").addEventListener("click", function (e) { if (e.target.dataset.val) setTaxRate(e.target.dataset.val); });
+  $("taxOther").addEventListener("change", function () { if (this.value !== "") setTaxRate(this.value); });
+  $("b-taxrate").addEventListener("change", function () { if (this.value !== "") setTaxRate(this.value); });
+  function tile(k, v, s, extra) { return "<div class='tile " + (extra || "") + "'><div class='k'>" + k + "</div><div class='v'>" + v + "</div><div class='s'>" + (s || "") + "</div></div>"; }
+
+  /* ---------- Chart: one series, bank after each settled bet ---------- */
+  function drawChart(pts, cap) {
+    var box = $("chart"), svg = box.querySelector("svg"), tip = box.querySelector(".tip");
+    var W = box.clientWidth || 800, H = 280, L = 78, R = 16, T = 14, B = 34;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    if (!pts.length) { svg.innerHTML = "<text x='" + W / 2 + "' y='" + H / 2 + "' text-anchor='middle' fill='#3f4a43' font-size='17'>Settle a few bets to see your bank grow here.</text>"; return; }
+    var all = pts.map(function (p) { return p.bank; }).concat([cap]);
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * 0.08 || 1000;
+    lo -= pad; hi += pad;
+    var n = pts.length;
+    function x(i) { return L + (n === 1 ? (W - L - R) / 2 : i * (W - L - R) / (n - 1)); }
+    function y(v) { return T + (hi - v) / (hi - lo) * (H - T - B); }
+    var g = "", ticks = 4;
+    for (var k = 0; k <= ticks; k++) {
+      var v = lo + (hi - lo) * k / ticks, yy = y(v);
+      g += "<line x1='" + L + "' x2='" + (W - R) + "' y1='" + yy + "' y2='" + yy + "' stroke='#e3e8e4'/>";
+      g += "<text x='" + (L - 8) + "' y='" + (yy + 5) + "' text-anchor='end' font-size='14' fill='#3f4a43'>" + rs(v).replace("Rs ", "") + "</text>";
+    }
+    g += "<line x1='" + L + "' x2='" + (W - R) + "' y1='" + y(cap) + "' y2='" + y(cap) + "' stroke='#6f5300' stroke-width='1.5' stroke-dasharray='5 5'/>";
+    g += "<text x='" + (L + 6) + "' y='" + (y(cap) - 6) + "' font-size='14' fill='#6f5300' stroke='#fff' stroke-width='4' paint-order='stroke'>start " + rs(cap) + "</text>";
+    var d = pts.map(function (p, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.bank).toFixed(1); }).join(" ");
+    g += "<path d='" + d + "' fill='none' stroke='#0b4a2b' stroke-width='2' stroke-linejoin='round'/>";
+    var last = pts[n - 1];
+    g += "<circle cx='" + x(n - 1) + "' cy='" + y(last.bank) + "' r='5' fill='#0b4a2b' stroke='#fff' stroke-width='2'/>";
+    g += "<text x='" + L + "' y='" + (H - 8) + "' font-size='14' fill='#3f4a43'>Bet 1</text>";
+    g += "<text x='" + (W - R) + "' y='" + (H - 8) + "' text-anchor='end' font-size='14' fill='#3f4a43'>Bet " + n + "</text>";
+    g += "<line id='xh' y1='" + T + "' y2='" + (H - B) + "' stroke='#0d0d0d' stroke-width='1' visibility='hidden'/><circle id='xd' r='6' fill='#0b4a2b' stroke='#fff' stroke-width='2' visibility='hidden'/>";
+    g += "<rect x='" + L + "' y='0' width='" + (W - L - R) + "' height='" + H + "' fill='transparent' id='hit'/>";
+    svg.innerHTML = g;
+    var hit = svg.querySelector("#hit"), xh = svg.querySelector("#xh"), xd = svg.querySelector("#xd");
+    function move(ev) {
+      var r = svg.getBoundingClientRect(), px = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) * W / r.width;
+      var i = Math.max(0, Math.min(n - 1, Math.round((px - L) / ((W - L - R) / Math.max(1, n - 1)))));
+      var p = pts[i];
+      xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
+      xd.setAttribute("cx", x(i)); xd.setAttribute("cy", y(p.bank)); xd.setAttribute("visibility", "visible");
+      tip.innerHTML = "<b>" + rs(p.bank) + "</b><br>Bet " + (i + 1) + " · " + fmtDate(p.b.date) + "<br>" + esc(p.b.centre) + " R" + p.b.race + " · " + esc(p.b.horse) + "<br><span class='" + cls(p.pl) + "'>" + rs(p.pl, true) + "</span>";
+      tip.style.display = "block";
+      var left = x(i) * r.width / W + 12; if (left + tip.offsetWidth > r.width) left = x(i) * r.width / W - tip.offsetWidth - 12;
+      tip.style.left = left + "px"; tip.style.top = "10px";
+    }
+    function out() { xh.setAttribute("visibility", "hidden"); xd.setAttribute("visibility", "hidden"); tip.style.display = "none"; }
+    hit.addEventListener("mousemove", move); hit.addEventListener("touchmove", move, { passive: true }); hit.addEventListener("touchstart", move, { passive: true });
+    hit.addEventListener("mouseleave", out); hit.addEventListener("touchend", function () { setTimeout(out, 1500); });
+  }
+
+  /* ---------- Bets table ---------- */
+  var RES = { pending: ["pending", "Waiting"], won: ["won", "Won"], lost: ["lost", "Lost"], dh2: ["dh", "Dead-heat ½"], dh3: ["dh", "Dead-heat ⅓"], wd: ["wd", "Withdrawn"], void: ["void", "Void"] };
+  function betsTableHtml(list, compact) {
+    var h = "<table class='t bets'><thead><tr><th>Date</th><th>Race</th><th>Horse</th><th>Jockey / Trainer</th><th class='num'>Risked</th><th class='num'>Odds</th><th>Result</th><th class='num'>Profit / loss</th><th></th></tr></thead><tbody>";
+    list.forEach(function (b) {
+      var c = calc(b), r = RES[b.result] || RES.pending;
+      h += "<tr><td data-k='Date'>" + fmtDate(b.date) + "</td>" +
+        "<td data-k='Race'>" + esc(b.centre) + " · R" + esc(b.race) + "</td>" +
+        "<td class='horse'><b>" + (b.hno ? "(" + esc(b.hno) + ") " : "") + esc(b.horse) + "</b>" + (b.type === "Place" ? " <span class='pill wd'>Place</span>" : "") + (b.notes && !compact ? "<br><span class='note'>" + esc(b.notes) + "</span>" : "") + "</td>" +
+        "<td data-k='Jockey / Trainer'>" + esc(b.jockey || "–") + " / " + esc(b.trainer || "–") + "</td>" +
+        "<td class='num' data-k='Risked'>" + rs(b.stake) + "</td>" +
+        "<td class='num' data-k='Odds'>" + esc(b.odds) + "</td>" +
+        "<td><span class='pill " + r[0] + "'>" + r[1] + "</span></td>" +
+        "<td class='num " + cls(c.pl) + "' data-k='Profit / loss'><b>" + (c.settled ? rs(c.pl, true) : "–") + "</b></td>" +
+        "<td class='row-actions'>" + (b.result === "pending" ? "<button data-res='" + b.id + "'>Result</button>" : "") + "<button data-edit='" + b.id + "'>Edit</button><button data-del='" + b.id + "'>Delete</button></td></tr>";
+    });
+    return h + "</tbody></table>";
+  }
+
+  function renderBets() {
+    var q = $("q").value.trim().toLowerCase(), fc = $("fc").value, fr = $("fr").value, f1 = $("ffrom").value, f2 = $("fto").value;
+    var list = sorted(state.bets).reverse().filter(function (b) {
+      if (q && (b.horse + " " + b.jockey + " " + b.trainer + " " + b.notes).toLowerCase().indexOf(q) < 0) return false;
+      if (fc && b.centre !== fc) return false;
+      if (f1 && b.date < f1) return false;
+      if (f2 && b.date > f2) return false;
+      if (fr === "dh") { if (b.result !== "dh2" && b.result !== "dh3") return false; }
+      else if (fr === "wd") { if (b.result !== "wd" && b.result !== "void") return false; }
+      else if (fr && b.result !== fr) return false;
+      return true;
+    });
+    var s = stats(list);
+    $("betsCount").innerHTML = list.length + " bets shown · profit/loss <b class='" + cls(s.pl) + "'>" + rs(s.pl, true) + "</b> · return " + "<b class='" + cls(s.roi) + "'>" + pct(s.roi) + "</b>";
+    $("betsTable").innerHTML = list.length ? betsTableHtml(list) : "<p class='empty'>No bets match. Add your first bet with “+ Add a Bet”.</p>";
+  }
+
+  /* ---------- Analysis ---------- */
+  function oddsBand(o) { if (o < 1) return "a: Odds-on (shorter than evens)"; if (o <= 2) return "b: Evens to 2/1"; if (o <= 4) return "c: 9/4 to 4/1"; if (o <= 8) return "d: 9/2 to 8/1"; if (o <= 16) return "e: 9/1 to 16/1"; return "f: Longer than 16/1"; }
+  function stakeBand(s) { if (s < 1000) return "a: Under Rs 1,000"; if (s < 5000) return "b: Rs 1,000 – 4,999"; if (s < 20000) return "c: Rs 5,000 – 19,999"; return "d: Rs 20,000 and more"; }
+  function keyOf(b, g) {
+    switch (g) {
+      case "centre": return b.centre;
+      case "jockey": return b.jockey || "(not entered)";
+      case "trainer": return b.trainer || "(not entered)";
+      case "odds": return oddsBand(parseOdds(b.odds));
+      case "type": return b.type;
+      case "month": return b.date.slice(0, 7);
+      case "stake": return stakeBand(+b.stake);
+    }
+  }
+  function groupTableHtml(rows, head) {
+    var h = "<table class='t grp'><thead><tr><th>" + head + "</th><th class='num'>Bets</th><th class='num opt'>Winners</th><th class='num'>Win %</th><th class='num opt'>Risked</th><th class='num'>Profit / loss</th><th class='num'>Return</th></tr></thead><tbody>";
+    rows.forEach(function (r) {
+      var s = r[1];
+      h += "<tr><td><b>" + esc(r[0]) + "</b></td><td class='num'>" + s.settled + "</td><td class='num opt'>" + s.wins + "</td><td class='num'>" + s.strike.toFixed(1) + "%</td><td class='num opt'>" + rs(s.staked) + "</td><td class='num " + cls(s.pl) + "'><b>" + rs(s.pl, true) + "</b></td><td class='num " + cls(s.roi) + "'>" + pct(s.roi) + "</td></tr>";
+    });
+    return h + "</tbody></table>";
+  }
+  var curGroup = "centre";
+  function renderAnalysis() {
+    var groups = {};
+    state.bets.forEach(function (b) { var k = keyOf(b, curGroup); (groups[k] = groups[k] || []).push(b); });
+    var rows = Object.keys(groups).map(function (k) { return [k, stats(groups[k])]; }).filter(function (r) { return r[1].settled > 0; });
+    if (curGroup === "odds" || curGroup === "stake" || curGroup === "month") rows.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+    else rows.sort(function (a, b) { return b[1].pl - a[1].pl; });
+    rows = rows.map(function (r) {
+      var name = r[0].replace(/^[a-f]: /, "");
+      if (curGroup === "month") name = new Date(r[0] + "-01T00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+      return [name, r[1]];
+    });
+    var head = $("groupBtns").querySelector(".on").textContent;
+    $("groupTable").innerHTML = rows.length ? groupTableHtml(rows, head) + "<p class='note' style='margin-top:10px'>Best groups at the top" + (curGroup === "odds" || curGroup === "stake" || curGroup === "month" ? " (this one is in order instead)" : "") + ". Fewer than 20 bets in a group can be just luck.</p>" : "<p class='empty'>No settled bets yet.</p>";
+  }
+
+  /* ---------- Form ---------- */
+  function segVal(id) { return $(id).querySelector(".on").dataset.val; }
+  function setSeg(id, v) { $(id).querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.val === String(v)); }); }
+  ["b-type"].forEach(function (id) {
+    $(id).addEventListener("click", function (e) { if (e.target.dataset.val) { setSeg(id, e.target.dataset.val); updatePreview(); } });
+  });
+  function formBet() {
+    return { date: $("b-date").value, centre: $("b-centre").value, race: +$("b-race").value, hno: $("b-hno").value ? +$("b-hno").value : "", horse: $("b-horse").value.trim().toUpperCase(),
+      jockey: $("b-jockey").value.trim(), trainer: $("b-trainer").value.trim(), type: segVal("b-type"), stake: +$("b-stake").value, odds: $("b-odds").value.trim(),
+      result: $("b-result").value, notes: $("b-notes").value.trim() };
+  }
+  function updatePreview() {
+    var b = formBet(), o = parseOdds(b.odds), p = $("betPreview");
+    $("oddsHint").textContent = b.odds && isNaN(o) ? "Can’t read these odds. Try 5/2, 7-4, evens or 3" : (b.odds ? "= " + o.toFixed(2) + " to 1" : "Written as “to 1”: 3 means 3/1");
+    $("oddsHint").style.color = b.odds && isNaN(o) ? "var(--lose-fg)" : "";
+    if (!b.stake || isNaN(o)) { p.innerHTML = "Fill in the amount and the odds to see what this bet pays."; return; }
+    var w = calc(Object.assign({}, b, { result: "won" })), l = calc(Object.assign({}, b, { result: "lost" }));
+    p.innerHTML = "You pay <b>" + rs(w.outlay) + "</b>" + (state.taxOn === "stake" && +state.taxRate ? " (stake " + rs(b.stake) + " + " + state.taxRate + "% tax " + rs(b.stake * state.taxRate / 100) + ")" : "") +
+      ". If it wins you get back <b>" + rs(w.ret) + "</b>, a profit of <b class='up'>" + rs(w.pl, true) + "</b>. If it loses: <b class='down'>" + rs(l.pl, true) + "</b>.";
+  }
+  ["b-stake", "b-odds", "b-result"].forEach(function (id) { $(id).addEventListener("input", updatePreview); });
+
+  /* ---------- Race-day calendar: only real Indian race days are highlighted ---------- */
+  var RACEDAYS = window.PG_RACEDAYS || {};
+  var SHORT = { Mumbai: "MUM", Pune: "PUN", Bengaluru: "BLR", Hyderabad: "HYD", Kolkata: "KOL", Mysuru: "MYS" };
+  var RD_KEYS = Object.keys(RACEDAYS).sort(), calMonth = null;
+  function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function fmtDay(s) { var d = new Date(s + "T00:00"); return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()] + ", " + fmtDate(s); }
+  function defaultDay() {
+    var t = today(); if (RACEDAYS[t] || !RD_KEYS.length) return t;
+    var past = RD_KEYS.filter(function (d) { return d <= t; });
+    return past.length ? past[past.length - 1] : t;
+  }
+  function setDate(s, fromCal) {
+    $("b-date").value = s; $("dateBtn").textContent = fmtDay(s);
+    if (fromCal) {
+      var cs = RACEDAYS[s];
+      if (cs && cs.length && cs.indexOf($("b-centre").value) < 0) $("b-centre").value = cs[0];
+      $("b-date").dispatchEvent(new Event("change"));
+    }
+  }
+  function monthStart(s) { var d = new Date(s + "T00:00"); return new Date(d.getFullYear(), d.getMonth(), 1); }
+  function renderCal() {
+    var m = calMonth, y = m.getFullYear(), mo = m.getMonth(), first = (m.getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate();
+    var minM = RD_KEYS.length ? monthStart(RD_KEYS[0]) : m, maxD = [today(), RD_KEYS[RD_KEYS.length - 1] || today()].sort()[1], maxM = monthStart(maxD);
+    var sel = $("b-date").value, t = today(), nRace = 0;
+    var h = "<div class='ch'><button type='button' data-nav='-1' " + (m <= minM ? "disabled" : "") + " aria-label='Previous month'>‹</button><b>" +
+      m.toLocaleDateString("en-IN", { month: "long", year: "numeric" }) + "</b><button type='button' data-nav='1' " + (m >= maxM ? "disabled" : "") + " aria-label='Next month'>›</button></div><div class='g'>";
+    ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach(function (w) { h += "<div class='wd'>" + w + "</div>"; });
+    for (var i = 0; i < first; i++) h += "<span class='d blank'></span>";
+    for (var dd = 1; dd <= days; dd++) {
+      var s = iso(new Date(y, mo, dd)), cs = RACEDAYS[s] || [];
+      if (cs.length) nRace++;
+      h += "<button type='button' class='d" + (cs.length ? " race" : "") + (s === sel ? " sel" : "") + (s === t ? " today" : "") + "' data-day='" + s + "'" +
+        (cs.length ? " title='" + cs.join(", ") + "'" : " title='No racing'") + ">" + dd +
+        (cs.length ? "<small>" + cs.map(function (c) { return SHORT[c] || c; }).join("<br>") + "</small>" : "") + "</button>";
+    }
+    h += "</div><div class='key'><span><i style='background:var(--win-bg)'></i>Race day in India</span><span><i style='box-shadow:inset 0 0 0 2px var(--gold)'></i>Today</span><span>" + nRace + " race days this month</span></div>";
+    $("cal").innerHTML = h;
+  }
+  $("dateBtn").addEventListener("click", function () {
+    var c = $("cal"); if (c.classList.contains("on")) { c.classList.remove("on"); return; }
+    calMonth = monthStart($("b-date").value || today()); renderCal(); c.classList.add("on");
+  });
+  $("cal").addEventListener("click", function (e) {
+    e.stopPropagation();   // the month arrows redraw the calendar; don't let the "click outside" check close it
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.nav) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + +b.dataset.nav, 1); renderCal(); return; }
+    if (b.dataset.day) { setDate(b.dataset.day, true); $("cal").classList.remove("on"); $("b-find").disabled ? $("b-centre").focus() : $("b-find").focus(); }
+  });
+  document.addEventListener("click", function (e) { if (!e.target.closest(".calwrap")) $("cal").classList.remove("on"); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("cal").classList.remove("on"); });
+
+  /* ---------- Race cards: search the whole day's card by horse or jockey ---------- */
+  var CARDS = window.PG_CARDS || {};
+  function curCard() { var d = CARDS[$("b-date").value]; return d && d[$("b-centre").value] || null; }
+  function curRunners() { var c = curCard(); return c && c[String($("b-race").value)] || null; }
+  function dayRunners() {
+    var c = curCard(), out = []; if (!c) return out;
+    Object.keys(c).sort(function (a, b) { return a - b; }).forEach(function (r) { c[r].forEach(function (x) { out.push({ race: +r, no: x[0], horse: x[1], jockey: x[2], trainer: x[3] }); }); });
+    return out;
+  }
+  function updateCardInfo(done) {
+    var note = $("findNote"), fin = $("finder"), day = CARDS[$("b-date").value] || {}, c = curCard();
+    var nice = $("b-date").value ? fmtDate($("b-date").value) : "this day";
+    if (!c) {
+      var others = Object.keys(day);
+      fin.className = "finder none"; $("b-find").disabled = true; $("b-find").placeholder = "no race card for this day";
+      note.innerHTML = "No race card for " + esc($("b-centre").value) + " on " + nice + ". Type the details in the boxes below." +
+        (others.length ? "<div class='chips'>Racing that day: " + others.map(function (o) { return "<button type='button' data-centre='" + esc(o) + "'>" + esc(o) + "</button>"; }).join("") + "</div>" : "");
+    } else {
+      var n = 0; Object.keys(c).forEach(function (r) { n += c[r].length; });
+      fin.className = "finder"; $("b-find").disabled = false; $("b-find").placeholder = "type 3 letters, e.g. " + (dayRunners()[0] || { horse: "MOO" }).horse.slice(0, 3);
+      note.innerHTML = "Searching <b>" + esc($("b-centre").value) + ", " + nice + "</b> · " + Object.keys(c).length + " races, " + n + " runners" +
+        (done ? "<span class='done'>✓ " + done + "</span>" : "");
+    }
+    var jk = {}, tr = {};
+    Object.keys(day).forEach(function (ctr) { Object.keys(day[ctr]).forEach(function (r) { day[ctr][r].forEach(function (x) { if (x[2]) jk[x[2]] = 1; if (x[3]) tr[x[3]] = 1; }); }); });
+    state.bets.forEach(function (b) { if (b.jockey) jk[b.jockey] = 1; if (b.trainer) tr[b.trainer] = 1; });
+    $("dl-jockey").innerHTML = Object.keys(jk).sort().map(function (v) { return "<option value='" + esc(v) + "'>"; }).join("");
+    $("dl-trainer").innerHTML = Object.keys(tr).sort().map(function (v) { return "<option value='" + esc(v) + "'>"; }).join("");
+  }
+  $("findNote").addEventListener("click", function (e) {
+    if (e.target.dataset.centre) { $("b-centre").value = e.target.dataset.centre; updateCardInfo(); $("b-find").focus(); }
+  });
+  ["b-date", "b-centre"].forEach(function (id) { $(id).addEventListener("change", function () { $("b-find").value = ""; $("sugg").classList.remove("on"); updateCardInfo(); }); });
+
+  var suggList = [], suggHi = -1;
+  function matches(name, q) { if (!q) return false; name = String(name || "").toUpperCase(); return name.indexOf(q) === 0 || name.split(/[\s'.()-]+/).some(function (w) { return w.indexOf(q) === 0; }); }
+  function showSugg() {
+    var q = $("b-find").value.trim().toUpperCase().replace(/\s+/g, " "), box = $("sugg");
+    if (q.length < 2) { box.classList.remove("on"); return; }
+    var byHorse = [], byJockey = [];
+    dayRunners().forEach(function (r) {
+      if (matches(r.horse, q)) byHorse.push(r);
+      else if (matches(r.jockey, q)) { r.jm = 1; byJockey.push(r); }
+    });
+    suggList = byHorse.concat(byJockey);
+    if (!suggList.length) { box.innerHTML = "<div class='head'>Nothing found for “" + esc(q) + "”. Check the date and centre, or type the details below.</div>"; box.classList.add("on"); return; }
+    suggHi = 0;
+    box.innerHTML = "<div class='head'>" + (byHorse.length ? byHorse.length + " horse" + (byHorse.length > 1 ? "s" : "") : "") + (byHorse.length && byJockey.length ? " · " : "") + (byJockey.length ? byJockey.length + " ride" + (byJockey.length > 1 ? "s" : "") + " for the jockey" : "") + "</div>" +
+      suggList.map(function (r, i) {
+        return "<button type='button' data-i='" + i + "' class='" + (i === suggHi ? "hi" : "") + "'><span class='rc'>Race<b>" + r.race + "</b>No " + r.no + "</span><span>" + esc(r.horse) +
+          "<small>" + (r.jm ? "<b>" + esc(r.jockey) + "</b>" : esc(r.jockey || "–")) + " · " + esc(r.trainer || "–") + "</small></span></button>";
+      }).join("");
+    box.classList.add("on");
+  }
+  function pickRunner(r) {
+    $("b-race").value = r.race; $("b-hno").value = r.no;
+    $("b-horse").value = r.horse; $("b-jockey").value = r.jockey || ""; $("b-trainer").value = r.trainer || "";
+    $("b-find").value = ""; $("sugg").classList.remove("on");
+    updateCardInfo("Race " + r.race + " · No " + r.no + " " + esc(r.horse) + " · " + esc(r.jockey || "–") + " · " + esc(r.trainer || "–"));
+    $("b-stake").focus();
+  }
+  function findToTop() {
+    if (window.innerWidth > 760) return;
+    var nav = document.querySelector("nav.tabs").offsetHeight, top = $("finder").getBoundingClientRect().top + window.scrollY - nav - 6;
+    window.scrollTo({ top: top, behavior: "smooth" });
+  }
+  $("b-find").addEventListener("focus", function () { showSugg(); findToTop(); });
+  $("b-find").addEventListener("input", showSugg);
+  $("b-find").addEventListener("keydown", function (e) {
+    var box = $("sugg"); if (!box.classList.contains("on")) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); suggHi = Math.max(0, Math.min(suggList.length - 1, suggHi + (e.key === "ArrowDown" ? 1 : -1))); box.querySelectorAll("button").forEach(function (b, i) { b.classList.toggle("hi", i === suggHi); if (i === suggHi) b.scrollIntoView({ block: "nearest" }); }); }
+    else if (e.key === "Enter" && suggHi >= 0) { e.preventDefault(); pickRunner(suggList[suggHi]); }
+    else if (e.key === "Escape") box.classList.remove("on");
+  });
+  $("sugg").addEventListener("mousedown", function (e) { e.preventDefault(); });
+  $("sugg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) pickRunner(suggList[+b.dataset.i]); });
+  $("b-find").addEventListener("blur", function () { setTimeout(function () { $("sugg").classList.remove("on"); }, 150); });
+  ["b-race", "b-hno"].forEach(function (id) { $(id).addEventListener("input", function () {   // race + number typed by hand also fills the rest
+    var rr = curRunners(), n = +$("b-hno").value; if (!rr || !n) return;
+    var r = rr.find(function (x) { return x[0] === n; });
+    if (r) { $("b-horse").value = r[1]; $("b-jockey").value = r[2]; $("b-trainer").value = r[3]; }
+  }); });
+
+  function resetForm(keepRace) {
+    var keep = keepRace ? { date: $("b-date").value, centre: $("b-centre").value, race: $("b-race").value } : null;
+    $("betForm").reset(); setSeg("b-type", "Win"); $("b-taxrate").value = state.taxRate;
+    setDate(keep ? keep.date : defaultDay());
+    if (keep) { $("b-centre").value = keep.centre; $("b-race").value = keep.race; }
+    else {
+      if (state.bets.length) $("b-centre").value = sorted(state.bets).slice(-1)[0].centre;
+      var cs = RACEDAYS[$("b-date").value];   // on a race day, start with a centre that actually raced
+      if (cs && cs.length && cs.indexOf($("b-centre").value) < 0) $("b-centre").value = cs[0];
+    }
+    editingId = null; $("formTitle").textContent = "Add a bet"; $("formLabel").textContent = "New bet";
+    $("cancelEdit").style.display = "none"; $("saveAnother").style.display = ""; updatePreview(); updateCardInfo();
+  }
+  function saveForm(another) {
+    var f = $("betForm"); if (!f.reportValidity()) return;
+    var b = formBet();
+    if (isNaN(parseOdds(b.odds))) { $("b-odds").focus(); toast("Please check the odds"); return; }
+    if (editingId) { var old = state.bets.find(function (x) { return x.id === editingId; }); Object.assign(old, b); toast("Bet updated"); }
+    else { b.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); b.created = Date.now(); state.bets.push(b); toast("Bet saved: " + b.horse); }
+    save(); fillLists(); renderAll();
+    if (another) { resetForm(true); $("b-hno").focus(); } else { resetForm(); show("summary"); }
+  }
+  $("betForm").addEventListener("submit", function (e) { e.preventDefault(); saveForm(false); });
+  $("saveAnother").addEventListener("click", function () { saveForm(true); });
+  $("cancelEdit").addEventListener("click", function () { resetForm(); show("bets"); });
+
+  function editBet(id, focusResult) {
+    var b = state.bets.find(function (x) { return x.id === id; }); if (!b) return;
+    show("add"); editingId = id;
+    setDate(b.date); $("b-centre").value = b.centre; $("b-race").value = b.race; $("b-hno").value = b.hno; $("b-horse").value = b.horse;
+    $("b-jockey").value = b.jockey; $("b-trainer").value = b.trainer; setSeg("b-type", b.type); $("b-stake").value = b.stake; $("b-odds").value = b.odds;
+    $("b-taxrate").value = state.taxRate; $("b-result").value = b.result; $("b-notes").value = b.notes;
+    $("formTitle").textContent = focusResult ? "Enter the result" : "Change this bet"; $("formLabel").textContent = b.horse + " · " + b.centre + " R" + b.race;
+    $("cancelEdit").style.display = ""; $("saveAnother").style.display = "none"; updatePreview(); updateCardInfo();
+    if (focusResult) $("b-result").focus();
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.dataset.edit) editBet(t.dataset.edit);
+    if (t.dataset.res) editBet(t.dataset.res, true);
+    if (t.dataset.del) {
+      var b = state.bets.find(function (x) { return x.id === t.dataset.del; });
+      if (b && t.textContent !== "Sure?") { t.textContent = "Sure?"; t.style.color = "var(--lose-fg)"; setTimeout(function () { t.textContent = "Delete"; t.style.color = ""; }, 3000); return; }
+      state.bets = state.bets.filter(function (x) { return x.id !== t.dataset.del; }); save(); renderAll(); toast("Bet deleted");
+    }
+  });
+
+  function fillLists() {
+    var sets = { horse: {}, jockey: {}, trainer: {}, centre: {} };
+    state.bets.forEach(function (b) { ["horse", "jockey", "trainer", "centre"].forEach(function (k) { if (b[k]) sets[k][b[k]] = 1; }); });
+    ["horse"].forEach(function (k) { $("dl-" + k).innerHTML = Object.keys(sets[k]).sort().map(function (v) { return "<option value='" + esc(v) + "'>"; }).join(""); });
+    var fc = $("fc"), cur = fc.value;
+    fc.innerHTML = "<option value=''>All</option>" + Object.keys(sets.centre).sort().map(function (v) { return "<option>" + esc(v) + "</option>"; }).join(""); fc.value = cur;
+  }
+
+  /* ---------- Tabs ---------- */
+  function show(v) {
+    document.querySelectorAll("nav.tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); });
+    document.querySelectorAll("section.view").forEach(function (s) { s.classList.toggle("on", s.id === "v-" + v); });
+    if (v === "summary") renderSummary();
+    if (v === "add" && !editingId) resetForm();
+    window.scrollTo(0, 0);
+  }
+  document.querySelector("nav.tabs").addEventListener("click", function (e) { var t = e.target.closest("button"); if (t) e = { target: t }; if (e.target.dataset.v) { if (e.target.dataset.v === "add") editingId = null; show(e.target.dataset.v); } });
+  $("groupBtns").addEventListener("click", function (e) { if (e.target.dataset.g) { curGroup = e.target.dataset.g; this.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b === e.target); }); renderAnalysis(); } });
+  ["q", "fc", "fr", "ffrom", "fto"].forEach(function (id) { $(id).addEventListener("input", renderBets); });
+  window.addEventListener("resize", function () { if ($("v-summary").classList.contains("on")) drawChart(bankSeries().pts, +state.capital || 0); });
+
+  /* ---------- Settings ---------- */
+  function renderSettings() { $("s-cap").value = state.capital; $("s-capdate").value = state.capDate; $("s-taxon").value = state.taxOn; }
+  $("capForm").addEventListener("submit", function (e) { e.preventDefault(); state.capital = +$("s-cap").value || 0; state.capDate = $("s-capdate").value || today(); state.taxOn = $("s-taxon").value; save(); renderAll(); toast("Settings saved"); });
+
+  function download(name, text, type) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; a.click(); }
+  $("exportCsv").addEventListener("click", function () {
+    var cols = ["date", "centre", "race", "hno", "horse", "jockey", "trainer", "type", "stake", "odds", "result", "notes"];
+    var lines = [cols.concat(["tax_level_pct", "tax", "profit_loss"]).join(",")];
+    sorted(state.bets).forEach(function (b) { var c = calc(b); lines.push(cols.map(function (k) { return '"' + String(b[k] == null ? "" : b[k]).replace(/"/g, '""') + '"'; }).concat([state.taxRate, Math.round(c.tax), c.settled ? Math.round(c.pl) : ""]).join(",")); });
+    download("your-performance-" + today() + ".csv", "﻿" + lines.join("\r\n"), "text/csv");
+  });
+  $("exportJson").addEventListener("click", function () { download("your-performance-backup-" + today() + ".json", JSON.stringify(state, null, 1), "application/json"); });
+  $("importJson").addEventListener("change", function () {
+    var file = this.files[0]; if (!file) return;
+    file.text().then(function (t) { var s = JSON.parse(t); if (!s.bets) throw 0; state = s; save(); fillLists(); renderAll(); toast("Backup restored: " + s.bets.length + " bets"); })
+      .catch(function () { toast("That file isn’t a Bet Book backup"); });
+  });
+  $("wipe").addEventListener("click", function () {
+    if (this.textContent !== "Tap again to delete everything") { var me = this; me.textContent = "Tap again to delete everything"; setTimeout(function () { me.textContent = "Delete all bets"; }, 4000); return; }
+    state.bets = []; save(); fillLists(); renderAll(); this.textContent = "Delete all bets"; toast("All bets deleted");
+  });
+
+  /* ---------- Sample data (design only; invented names) ---------- */
+  $("loadDemo").addEventListener("click", function () {
+    var horses = ["SILVER ARROW", "MONSOON KING", "DESERT ROSE", "GOLDEN SPUR", "RIVER DANCE", "NIGHT FURY", "STAR GAZER", "BLUE MIST", "ROYAL FLUSH", "IRON WILL", "SEA BREEZE", "MIDNIGHT SUN", "WILD CARD", "QUICK SILVER", "MAGIC TOUCH"];
+    var jockeys = ["Jockey A", "Jockey B", "Jockey C", "Jockey D", "Jockey E"], trainers = ["Trainer P", "Trainer Q", "Trainer R", "Trainer S"];
+    var odds = ["4/6", "evens", "6/4", "7/4", "2", "5/2", "3", "7/2", "4", "5", "6", "8", "10", "12", "20"];
+    /* seed 194 + fair odds: a modest +12.8% before tax, so higher tax levels show losses */
+    var seed = 194; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    function pick(a) { return a[Math.floor(rnd() * a.length)]; }
+    var d = new Date(); d.setDate(d.getDate() - 70); var bets = [];
+    for (var i = 0; i < 60; i++) {
+      if (i % 4 === 0) d.setDate(d.getDate() + 3 + Math.floor(rnd() * 3));
+      var o = pick(odds), p = 1 / (1 + parseOdds(o)), r = rnd();
+      var res = r < p ? "won" : "lost"; if (rnd() < 0.04) res = "wd"; if (rnd() < 0.02) res = "dh2"; if (i >= 57) res = "pending";
+      var iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      bets.push({ id: "demo" + i, created: i, date: iso, centre: i < 20 ? "Pune" : "Mumbai", race: 1 + Math.floor(rnd() * 8), hno: 1 + Math.floor(rnd() * 12), horse: pick(horses), jockey: pick(jockeys), trainer: pick(trainers),
+        type: rnd() < 0.85 ? "Win" : "Place", stake: pick([500, 1000, 1000, 2000, 2500, 5000]), odds: o, result: res, notes: "" });
+    }
+    state.bets = bets; state.capital = 50000; state.capDate = bets[0].date; save(); fillLists(); renderAll(); renderSettings(); show("summary"); toast("60 made-up sample bets loaded");
+  });
+
+  /* ---------- Welcome box for first-time / empty book ---------- */
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("[data-clear-sample]")) return;
+    state.bets = state.bets.filter(function (b) { return String(b.id).indexOf("demo") !== 0; });
+    save(); fillLists(); renderAll(); show("summary"); toast("Sample bets deleted");
+  });
+  function renderWelcome() {
+    document.body.classList.toggle("sample", state.bets.some(function (b) { return String(b.id).indexOf("demo") === 0; }));
+    var has = state.bets.length > 0; $("welcome").style.display = has ? "none" : "block"; $("hasBets").style.display = has ? "block" : "none"; if (has && $("v-summary").classList.contains("on")) drawChart(bankSeries().pts, +state.capital || 0); }
+  $("w-demo").addEventListener("click", function () { $("loadDemo").click(); });
+  $("w-add").addEventListener("click", function () { show("add"); });
+
+  function renderAll() { renderSummary(); renderBets(); renderAnalysis(); renderWelcome(); }
+  fillLists(); renderSettings(); resetForm(); renderAll();
+})();
+</script>
+</body>
+</html>
