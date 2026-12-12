@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Your Performance (DESIGN DRAFT) · Prakash Gosavi</title>
+<title>The Punter's Ledger Tool (DESIGN DRAFT) · A free gift from Prakash Gosavi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Playfair+Display:wght@700;900&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -24,8 +24,13 @@
   .draft { background: var(--gold); color: #000; text-align: center; font: 600 15px/1.4 var(--label); letter-spacing: .08em; text-transform: uppercase; padding: 8px 12px; }
   header.top { background: var(--green); color: #fff; }
   header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
-  header.top h1 { margin: 0; font-size: clamp(28px, 5vw, 42px); }
-  header.top h1 small { display: block; font: 500 14px/1.3 var(--label); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+  header.top .wrap { align-items: flex-end; }
+  header.top .brand { flex: 1 1 520px; }
+  header.top .gift { display: inline-block; background: var(--gold); color: #000; font: 600 14px/1 var(--label); letter-spacing: .14em; text-transform: uppercase; padding: 7px 12px; margin-bottom: 10px; }
+  header.top h1 { margin: 0; font-size: clamp(32px, 5.4vw, 50px); }
+  header.top .tagline { margin: 4px 0 0; font: italic 400 21px/1.35 var(--body); color: var(--gold); }
+  header.top .byline { margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: #dfe9e2; max-width: 640px; }
+  header.top .byline b { color: #fff; }
   .who { font: 500 15px/1.3 var(--label); letter-spacing: .06em; text-align: right; }
   .who button { margin-left: 8px; }
 
@@ -226,8 +231,13 @@
 
 <header class="top">
   <div class="wrap">
-    <h1><small>Prakash Gosavi · Free record book for punters</small>Your Performance</h1>
-    <div class="who">Free · no sign-up<br>Your bets stay on your own phone or computer</div>
+    <div class="brand">
+      <span class="gift">Free gift · no strings attached</span>
+      <h1>The Punter’s Ledger Tool</h1>
+      <p class="tagline">Your performance, honestly recorded</p>
+      <p class="byline">Conceived by <b>Prakash Gosavi</b>, Inventor of Dynamic Handicapping, as a much-needed tool to help every punter, and given to you as a <b>FREE GIFT</b>.</p>
+    </div>
+    <div class="who">No sign-up · no payment<br>Your bets stay on your own phone or computer</div>
   </div>
 </header>
 
@@ -956,9 +966,9 @@
     var cols = ["date", "centre", "race", "hno", "horse", "jockey", "trainer", "type", "stake", "odds", "result", "notes"];
     var lines = [cols.concat(["tax_level_pct", "tax", "profit_loss"]).join(",")];
     sorted(state.bets).forEach(function (b) { var c = calc(b); lines.push(cols.map(function (k) { return '"' + String(b[k] == null ? "" : b[k]).replace(/"/g, '""') + '"'; }).concat([state.taxRate, Math.round(c.tax), c.settled ? Math.round(c.pl) : ""]).join(",")); });
-    download("your-performance-" + today() + ".csv", "﻿" + lines.join("\r\n"), "text/csv");
+    download("punters-ledger-" + today() + ".csv", "﻿" + lines.join("\r\n"), "text/csv");
   });
-  $("exportJson").addEventListener("click", function () { download("your-performance-backup-" + today() + ".json", JSON.stringify(state, null, 1), "application/json"); });
+  $("exportJson").addEventListener("click", function () { download("punters-ledger-backup-" + today() + ".json", JSON.stringify(state, null, 1), "application/json"); });
   $("importJson").addEventListener("change", function () {
     var file = this.files[0]; if (!file) return;
     file.text().then(function (t) { var s = JSON.parse(t); if (!s.bets) throw 0; state = s; save(); fillLists(); renderAll(); toast("Backup restored: " + s.bets.length + " bets"); })
