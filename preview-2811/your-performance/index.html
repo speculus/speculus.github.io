@@ -145,6 +145,16 @@
   .panel.privacy ul { margin: 0 0 14px; padding-left: 22px; }
   .panel.privacy li { margin-bottom: 8px; }
   .panel.privacy p { margin: 0 0 14px; }
+  /* "Why this tool?" article */
+  .why { max-width: 780px; margin: 0 auto; font-size: 20px; line-height: 1.7; }
+  .why .why-title { font-size: clamp(38px, 6vw, 54px); margin: 4px 0 10px; padding-bottom: 12px; border-bottom: 3px double var(--ink); }
+  .why h3 { font-size: clamp(25px, 3.4vw, 30px); margin: 34px 0 10px; color: var(--green); }
+  .why p { margin: 0 0 16px; }
+  .why ul, .why ol { margin: 0 0 18px; padding-left: 26px; }
+  .why li { margin-bottom: 10px; }
+  .why .pull { font: italic 600 23px/1.5 var(--body); border-left: 6px solid var(--gold); background: #fffaf0; padding: 14px 18px; margin: 20px 0; }
+  .why-cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 22px 0 10px; }
+  @media (max-width: 760px) { .why { font-size: 19px; } .why .pull { font-size: 20px; } }
   .samplenote { display: none; background: #fff3cd; border: 2px dashed var(--wait-fg); padding: 12px 16px; margin-bottom: 18px; font-size: 18px; }
   .samplenote b { color: var(--lose-fg); }
   .samplenote .btn { margin-top: 8px; display: block; width: fit-content; }
@@ -222,6 +232,7 @@
 </header>
 
 <nav class="tabs"><div class="wrap">
+  <button data-v="why">Why this tool?</button>
   <button data-v="summary" class="on"><span class="lg">Your </span>Summary</button>
   <button data-v="add">+ Add a Bet</button>
   <button data-v="bets"><span class="lg">All </span>Your Bets</button>
@@ -232,6 +243,50 @@
 <main class="wrap">
 
   <!-- SUMMARY -->
+  <section class="view" id="v-why">
+    <article class="why">
+      <h2 class="why-title">Why this tool?</h2>
+
+      <h3>Your memory is a poor bookkeeper</h3>
+      <p>Ask any punter how his season went, and you’ll usually hear about the 20/1 winner he caught at Pune. You won’t hear about the eleven short-priced favourites he backed that were beaten. That isn’t dishonesty. It’s how the human mind works: we remember the wins and quietly forget the losses.</p>
+      <p>So at the end of a season, most punters honestly don’t know whether they won or lost. Even fewer know <b>why</b>.</p>
+
+      <h3>Keeping a record is where responsibility begins</h3>
+      <p>When you write down every bet, win or lose, something changes. You stop blaming the jockey, the trainer, the “inside information” or bad luck. The record shows what <b>you</b> decided, at what odds, with how much money.</p>
+      <p>That is the first step you take when you decide to be truly responsible for your own actions and decisions. Everything else in improving your game is built on it.</p>
+
+      <h3>Your records will tell you things nobody else can</h3>
+      <p>Kept honestly, your records become your most valuable adviser. They will show you:</p>
+      <ul>
+        <li><b>Your strengths.</b> Perhaps you do well in sprints, at one centre, or at certain odds. Then you can bet more there.</li>
+        <li><b>Your weaknesses.</b> Perhaps odds-on favourites, or the last race of the day, are quietly draining your bank.</li>
+        <li><b>Your biases.</b> Maybe it’s loyalty to a favourite jockey or stable, chasing losses with bigger stakes, or backing a horse because “someone said so”. The numbers will show which of these is costing you money.</li>
+      </ul>
+      <p class="pull">Records won’t turn a bad bet into a good one. But they will stop you making the same bad bet twice.</p>
+
+      <h3>So why doesn’t everyone keep records?</h3>
+      <p>Because it’s tiresome. For every bet you need the date, centre, race, horse number, horse name, jockey, trainer, amount, odds and result. After a long race day of eight races, nobody wants to sit with a notebook. Even very sincere punters give it up within a few weeks, and the few pages they did fill in tell them nothing.</p>
+
+      <h3>This tool removes that roadblock. Please accept it as our gift.</h3>
+      <p>Treat this tool as a <b>FREE GIFT from this website, with absolutely no strings attached.</b> You don’t need to be our customer. You don’t need to buy anything, sign up, or even tell us your name. We built it because we sincerely want you to do better at this game, <b>whether or not you ever become our customer.</b></p>
+      <p>And recording a bet here is <b>as easy as sending a WhatsApp message</b>:</p>
+      <ol>
+        <li>Tap the race day on the calendar. Only real race days are highlighted.</li>
+        <li>Type three letters of the horse or the jockey, and tap the right one. <b>The race, horse number, horse, jockey and trainer fill themselves in.</b></li>
+        <li>Add the amount and the odds. Done, in well under a minute.</li>
+      </ol>
+      <p>Then the tool does all the hard work for you: your profit or loss, strike rate, worst losing run, and which centres, jockeys, trainers and odds work for you and which don’t. You can even choose an imaginary tax level and see whether your betting would still make money at that level.</p>
+      <p><b>Your bets stay only on your own phone or computer.</b> We cannot see them, and neither can anyone else.</p>
+
+      <h3>Start today</h3>
+      <p class="pull">The punters who last are not the ones who never lose. They are the ones who know exactly <b>how</b> they lose, and stop doing it.</p>
+      <div class="why-cta">
+        <button type="button" class="btn" data-go="add">Add your first bet</button>
+        <button type="button" class="btn gold" data-go="demo">Try it with made-up sample bets</button>
+      </div>
+    </article>
+  </section>
+
   <section class="view on" id="v-summary">
     <div class="welcome" id="welcome">
       <h2>Keep an honest record of every bet</h2>
@@ -884,6 +939,11 @@
   }
   document.querySelector("nav.tabs").addEventListener("click", function (e) { var t = e.target.closest("button"); if (t) e = { target: t }; if (e.target.dataset.v) { if (e.target.dataset.v === "add") editingId = null; show(e.target.dataset.v); } });
   $("groupBtns").addEventListener("click", function (e) { if (e.target.dataset.g) { curGroup = e.target.dataset.g; this.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b === e.target); }); renderAnalysis(); } });
+  document.querySelector(".why-cta").addEventListener("click", function (e) {
+    var g = e.target.dataset.go; if (!g) return;
+    if (g === "add") { editingId = null; show("add"); }
+    if (g === "demo") $("loadDemo").click();
+  });
   ["q", "fc", "fr", "ffrom", "fto"].forEach(function (id) { $(id).addEventListener("input", renderBets); });
   window.addEventListener("resize", function () { if ($("v-summary").classList.contains("on")) drawChart(bankSeries().pts, +state.capital || 0); });
 
@@ -943,6 +1003,7 @@
 
   function renderAll() { renderSummary(); renderBets(); renderAnalysis(); renderWelcome(); }
   fillLists(); renderSettings(); resetForm(); renderAll();
+  show(state.bets.length ? "summary" : "why");   // newcomers read "Why this tool?" first; regulars go straight to their figures
 })();
 </script>
 </body>
