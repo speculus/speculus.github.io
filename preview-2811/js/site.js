@@ -62,6 +62,15 @@ if (navBar && masthead) {
   new IntersectionObserver(([en]) => navBar.classList.toggle('stuck', !en.isIntersecting)).observe(masthead);
 }
 
+// Phone menu: show the gold "›" hint while there are menu items hidden to the right
+const navList = document.querySelector('nav.main ul');
+if (navBar && navList) {
+  const moreHint = () => navBar.classList.toggle('more', navList.scrollWidth - navList.clientWidth - navList.scrollLeft > 6);
+  navList.addEventListener('scroll', moreHint, { passive: true });
+  window.addEventListener('resize', moreHint);
+  moreHint();
+}
+
 // Menu: highlight the section on screen (home page) or the current page
 const links = [...document.querySelectorAll('nav.main ul a')];
 const here = links.filter(a => a.pathname === location.pathname && a.hash);

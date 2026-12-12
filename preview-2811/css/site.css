@@ -239,6 +239,14 @@ nav.main ul a { white-space: nowrap; }
   nav.main ul a { padding-left: 10px; padding-right: 10px; font-size: 14px; letter-spacing: .06em; }
   nav.main a.nav-brand span { display: none; }  /* photo only, so the menu items keep their room */
 }
+/* The Punter's Ledger Tool menu item: red FREE badge; phones show just "Ledger" (12 Dec 2026) */
+nav.main ul a .nav-free { display: inline-block; margin-left: 6px; padding: 3px 5px 2px; border-radius: 2px; background: #d10000; color: #ffffff; font-size: 11px; letter-spacing: .08em; vertical-align: 2px; }
+@media (max-width: 600px) { nav.main ul a .nl-long { display: none; } }
+/* Phones: a small gold "›" at the right end tells visitors the menu scrolls sideways (site.js adds .more while
+   there are items hidden to the right) */
+nav.main .navbar { position: relative; }
+nav.main .navbar::after { content: "\203A"; display: none; position: absolute; right: 0; bottom: 0; width: 34px; height: 42px; align-items: center; justify-content: flex-end; padding-right: 8px; background: linear-gradient(to right, rgba(11, 74, 43, 0), #0b4a2b 55%); color: #d4af37; font: 700 28px/1 var(--label); pointer-events: none; }
+@media (max-width: 600px) { nav.main.more .navbar::after { display: flex; } }
 .avatar { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; display: grid; place-items: center; background: var(--gold); color: #0b4a2b; font: 700 16px/1 var(--label); letter-spacing: .04em; }
 
 /* Big masthead: photo + name + "Inventor of..." as one group; the tagline spans
