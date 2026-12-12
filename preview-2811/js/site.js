@@ -62,13 +62,27 @@ if (navBar && masthead) {
   new IntersectionObserver(([en]) => navBar.classList.toggle('stuck', !en.isIntersecting)).observe(masthead);
 }
 
-// Phone menu: show the gold "›" hint while there are menu items hidden to the right
+// Phone menu: gold "›" / "‹" buttons that slide the menu when it is wider than the screen
 const navList = document.querySelector('nav.main ul');
-if (navBar && navList) {
-  const moreHint = () => navBar.classList.toggle('more', navList.scrollWidth - navList.clientWidth - navList.scrollLeft > 6);
-  navList.addEventListener('scroll', moreHint, { passive: true });
-  window.addEventListener('resize', moreHint);
-  moreHint();
+const navInner = navBar && navBar.querySelector('.navbar');
+if (navBar && navList && navInner) {
+  const arrow = (side, label, dir) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'nav-arrow ' + side; b.setAttribute('aria-label', label);
+    b.innerHTML = dir > 0 ? '&#8250;' : '&#8249;';
+    b.addEventListener('click', () => navList.scrollBy({ left: dir * Math.max(140, navList.clientWidth * 0.75), behavior: 'smooth' }));
+    navInner.appendChild(b);
+  };
+  arrow('right', 'Show more menu items', 1);
+  arrow('left', 'Show the first menu items', -1);
+  const ends = () => {
+    navBar.classList.toggle('more', navList.scrollWidth - navList.clientWidth - navList.scrollLeft > 6);
+    navBar.classList.toggle('less', navList.scrollLeft > 6);
+    navInner.style.setProperty('--navul-h', navList.offsetHeight + 'px');
+  };
+  navList.addEventListener('scroll', ends, { passive: true });
+  window.addEventListener('resize', ends);
+  ends();
 }
 
 // Menu: highlight the section on screen (home page) or the current page
