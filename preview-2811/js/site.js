@@ -75,13 +75,27 @@ if (navBar && navList && navInner) {
   };
   arrow('right', 'Show more menu items', 1);
   arrow('left', 'Show the first menu items', -1);
+  const [toRight, toLeft] = [navInner.querySelector('.nav-arrow.right'), navInner.querySelector('.nav-arrow.left')];
   const ends = () => {
-    navBar.classList.toggle('more', navList.scrollWidth - navList.clientWidth - navList.scrollLeft > 6);
-    navBar.classList.toggle('less', navList.scrollLeft > 6);
+    const more = navList.scrollWidth - navList.clientWidth - navList.scrollLeft > 6, less = navList.scrollLeft > 6;
+    navBar.classList.toggle('more', more);
+    navBar.classList.toggle('less', less);
     navInner.style.setProperty('--navul-h', navList.offsetHeight + 'px');
+    // widen each arrow so it covers any half-visible menu item: only whole items are ever seen
+    const box = navList.getBoundingClientRect(), MIN = 44;
+    const items = [...navList.querySelectorAll('a')].map(a => a.getBoundingClientRect());
+    if (more) {
+      const lastWhole = Math.max(0, ...items.filter(r => r.right <= box.right - MIN + 1).map(r => r.right - box.left));
+      toRight.style.width = Math.max(MIN, box.width - lastWhole) + 'px';
+    }
+    if (less) {
+      const firstWhole = Math.min(box.width, ...items.filter(r => r.left >= box.left + MIN - 1).map(r => r.left - box.left));
+      toLeft.style.width = Math.max(MIN, firstWhole) + 'px';
+    }
   };
   navList.addEventListener('scroll', ends, { passive: true });
   window.addEventListener('resize', ends);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ends);   // item widths change once the fonts load
   ends();
 }
 
