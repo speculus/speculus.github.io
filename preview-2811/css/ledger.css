@@ -14,7 +14,20 @@
   .ledger .lt-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
   .ledger .lt-head .wrap { align-items: flex-end; }
   .ledger .lt-head .brand { flex: 1 1 520px; }
-  .ledger .lt-head .gift { display: inline-block; background: var(--gold); color: #000; font: 600 15px/1 var(--label); letter-spacing: .14em; text-transform: uppercase; padding: 7px 12px; margin-bottom: 10px; }
+  /* FREE GIFT: a big red rubber stamp, tilted (owner, 12 Dec 2026: the small gold label didn't catch the eye) */
+  .ledger .lt-head { position: relative; overflow: hidden; }
+  .ledger .lt-head .gift { display: inline-flex; flex-direction: column; align-items: center; background: #d10000; color: #fff;
+    border: 3px solid #fff; outline: 3px solid #d10000; padding: 10px 22px 9px; margin: 14px 0 20px 6px;
+    transform: rotate(-6deg); box-shadow: 0 8px 20px rgba(0,0,0,.4); text-transform: uppercase; text-align: center; }
+  .ledger .lt-head .gift b { font: 700 34px/1 var(--label); letter-spacing: .1em; }
+  .ledger .lt-head .gift small { font: 600 16px/1.2 var(--label); letter-spacing: .14em; margin-top: 5px; }
+  @media (min-width: 900px) {   /* laptops: the stamp sits at the top-right of the green band */
+    .ledger .lt-head .wrap { position: relative; padding-top: 22px; min-height: 230px; flex-wrap: nowrap; }
+    .ledger .lt-head .who { flex: 0 0 auto; min-width: 300px; }   /* the stamp sits above this column, never over the title */
+    .ledger .lt-head .gift { position: absolute; right: 50px; top: 30px; margin: 0; transform: rotate(8deg); padding: 14px 30px 12px; }
+    .ledger .lt-head .gift b { font-size: 46px; }
+    .ledger .lt-head .gift small { font-size: 18px; }
+  }
   .ledger .lt-head h1 { margin: 0; font-size: clamp(32px, 5.4vw, 50px); }
   .ledger .lt-head .tagline { margin: 4px 0 0; font: italic 400 21px/1.35 var(--body); color: var(--gold); }
   .ledger .lt-head .lt-byline { margin: 8px 0 0; font-size: 17px; line-height: 1.5; color: #dfe9e2; max-width: 640px; }

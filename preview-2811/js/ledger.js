@@ -638,5 +638,5 @@
   function renderAll() { renderSummary(); renderBets(); renderAnalysis(); renderWelcome(); }
   fillLists(); renderSettings(); resetForm(); renderAll();
   renderWall();
-  show(state.bets.length ? "summary" : "why");   // newcomers read "Why this tool?" first; regulars go straight to their figures
+  show("why");   // OWNER'S RULE (12 Dec 2026): always open on "Why this tool?", which explains the concept first
 })();
