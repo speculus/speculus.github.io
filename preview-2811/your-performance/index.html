@@ -196,6 +196,45 @@
   .welcome h2 { margin: 0 0 8px; font-size: 32px; }
   .welcome p { margin: 0 0 16px; }
 
+  /* Page layout: content + messages wall */
+  .layout { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+  .layout main { padding-bottom: 60px; }   /* room so the floating button never hides the last buttons */
+  @media (min-width: 1180px) {
+    .layout { max-width: 1480px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
+    .wall { position: sticky; top: 66px; margin-top: 26px; max-height: calc(100vh - 86px); display: flex; flex-direction: column; }
+  }
+  @media (max-width: 1179px) {
+    .wall { display: none; margin: 0 0 40px; }
+    body.v-why .wall { display: block; max-width: 780px; margin: 0 auto 50px; }
+    .wall-list { max-height: 460px; }
+  }
+  .wall { border: 2px solid var(--ink); background: var(--paper-2); }
+  .wall-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--hair); background: #fff; }
+  .wall-head h2 { margin: 0 0 10px; font-size: 24px; }
+  .wall-draft { margin: 0; padding: 6px 16px; font: 600 12px/1.4 var(--label); letter-spacing: .06em; text-transform: uppercase; color: var(--wait-fg); background: #fff3cd; }
+  .wall-list { list-style: none; margin: 0; padding: 10px; overflow-y: auto; flex: 1; }
+  .wall-list li { background: #fff; border-left: 4px solid var(--gold); padding: 10px 12px; margin-bottom: 10px; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+  .wall-list li .who2 { font: 700 15px/1.3 var(--body); color: var(--green); }
+  .wall-list li .msg { margin: 4px 0; white-space: pre-line; }
+  .wall-list li time { font: 500 13px/1 var(--label); letter-spacing: .06em; color: var(--ink-soft); text-transform: uppercase; }
+  .wall-list li.new { animation: slidein .6s ease-out; }
+  .wall-list .none { background: none; border: 0; color: var(--ink-soft); text-align: center; padding: 24px 6px; }
+  @keyframes slidein { from { opacity: 0; transform: translateY(-14px); max-height: 0; } to { opacity: 1; transform: none; max-height: 400px; } }
+
+  /* Floating button + pop-up */
+  .fb-fab { position: fixed; right: 18px; bottom: 18px; z-index: 60; background: var(--gold); color: #000; border: 2px solid #000; padding: 11px 16px; font: 600 15px/1 var(--label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,.25); border-radius: 99px; }
+  .fb-fab:hover { background: #e2c25a; }
+  .fb-back { position: fixed; inset: 0; z-index: 150; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .fb-back[hidden] { display: none; }
+  .fb-box { position: relative; background: #fff; width: 100%; max-width: 520px; max-height: calc(100vh - 32px); overflow-y: auto; padding: 24px 22px 20px; border-top: 6px solid var(--gold); }
+  .fb-box h2 { margin: 0 30px 6px 0; font-size: 28px; }
+  .fb-box .fb-sub { margin: 0 0 16px; color: var(--ink-soft); font-size: 17px; }
+  .fb-box .f { margin-bottom: 14px; }
+  .fb-box textarea { resize: vertical; }
+  .fb-priv { font-size: 15px; color: var(--ink-soft); background: var(--paper-2); padding: 8px 12px; margin: 0 0 14px; }
+  .fb-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .fb-x { position: absolute; top: 8px; right: 10px; width: 40px; height: 40px; border: 0; background: none; font-size: 32px; line-height: 1; cursor: pointer; color: var(--ink-soft); }
+  @media (max-width: 760px) { .fb-fab { right: 12px; bottom: 12px; padding: 10px 14px; font-size: 14px; } }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 20px; font: 500 17px/1.3 var(--label); letter-spacing: .04em; z-index: 200; display: none; }
 
   /* Phone */
@@ -250,7 +289,8 @@
   <button data-v="settings">Settings</button>
 </div></nav>
 
-<main class="wrap">
+<div class="layout">
+<main>
 
   <!-- SUMMARY -->
   <section class="view" id="v-why">
@@ -301,7 +341,7 @@
     <div class="welcome" id="welcome">
       <h2>Keep an honest record of every bet</h2>
       <p>See what really makes you money: which centre, which jockey, which odds. Then choose an imaginary tax level, 0%, 10%, 40% or any other, and see whether your bets would still make money at that level. No sign-up, nothing to pay.</p>
-      <p><b>Your bets stay only on this device of yours, in this browser.</b> Nothing you type is sent to our website. We cannot see it, and nobody else can either.</p>
+      <p><b>Your bets stay only on this device of yours, in this browser.</b> Your bets are never sent to our website. We cannot see them, and nobody else can either.</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap">
         <button class="btn" id="w-add">Add your first bet</button>
         <button class="btn gold" id="w-demo">Just try it with made-up sample bets</button>
@@ -423,7 +463,8 @@
       <h2>Where are your bets kept?</h2>
       <p class="big"><b>Only on this device of yours. And only in this browser on this device.</b></p>
       <ul>
-        <li><b>Nothing you type here is ever sent to our website.</b> We cannot view your bets, your amounts, your horses or your results. Not even if we wanted to. Nobody else can either.</li>
+        <li><b>Your bets are never sent to our website.</b> We cannot view your bets, your amounts, your horses or your results. Not even if we wanted to. Nobody else can either.</li>
+        <li>The only thing that ever reaches us is a message you <b>choose</b> to send with the “Thank us / Suggest” button, under any pseudonym you like.</li>
         <li><b>Clear your browser history, and all your data is gone for ever.</b> We cannot bring it back, because we never had it.</li>
         <li>Your bets will <b>not</b> appear if you open this page on another phone, another computer, or even another browser on this same device.</li>
       </ul>
@@ -457,6 +498,41 @@
     <p class="note" style="margin-top:22px">This is a record book only. Prakash Gosavi does not take or place bets.</p>
   </section>
 </main>
+
+<!-- Messages wall: right-hand column on wide screens; under "Why this tool?" on phones -->
+<aside class="wall" id="wall" aria-label="What punters are saying">
+  <div class="wall-head">
+    <h2>What punters are saying</h2>
+    <button type="button" class="btn small gold" data-open-fb>Thank us / Suggest</button>
+  </div>
+  <p class="wall-draft">Design draft: messages stay on this device only. Nothing is sent yet.</p>
+  <ol class="wall-list" id="wallList"></ol>
+</aside>
+</div>
+
+<!-- Floating "Thank us / Suggest" button and pop-up -->
+<button type="button" class="fb-fab" id="fbFab" data-open-fb aria-haspopup="dialog">💬 Thank us / Suggest</button>
+<div class="fb-back" id="fbBack" hidden>
+  <div class="fb-box" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+    <button type="button" class="fb-x" id="fbClose" aria-label="Close">×</button>
+    <div id="fbForm">
+      <h2 id="fbTitle">Want to thank us, or suggest an improvement?</h2>
+      <p class="fb-sub">We read every message. Your bets and figures stay exactly where you left them.</p>
+      <div class="f"><label for="fbName">Your pseudonym</label>
+        <input id="fbName" maxlength="30" placeholder="any made-up name, or leave blank" autocomplete="off">
+        <span class="hint">Fill in any pseudonym of your choice to guard your anonymity. Leave it blank and you’ll appear as “Anonymous”.</span></div>
+      <div class="f"><label for="fbMsg">Your message or suggestion</label>
+        <textarea id="fbMsg" rows="5" maxlength="500" placeholder="Type your thanks or your suggestion here"></textarea>
+        <span class="hint" id="fbCount">0 / 500</span></div>
+      <p class="fb-priv">Only this message and your pseudonym are sent. Your bets are never sent anywhere.</p>
+      <div class="fb-actions"><button type="button" class="btn" id="fbSend">Send</button><button type="button" class="btn alt" id="fbCancel">Cancel</button></div>
+    </div>
+    <div id="fbThanks" hidden>
+      <h2>Thank you!</h2>
+      <p>Your message has been received. Taking you back to where you were…</p>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -943,6 +1019,7 @@
   function show(v) {
     document.querySelectorAll("nav.tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); });
     document.querySelectorAll("section.view").forEach(function (s) { s.classList.toggle("on", s.id === "v-" + v); });
+    document.body.className = document.body.className.replace(/\bv-\w+/g, "").trim() + " v-" + v;
     if (v === "summary") renderSummary();
     if (v === "add" && !editingId) resetForm();
     window.scrollTo(0, 0);
@@ -1011,8 +1088,65 @@
   $("w-demo").addEventListener("click", function () { $("loadDemo").click(); });
   $("w-add").addEventListener("click", function () { show("add"); });
 
+  /* ---------- "Thank us / Suggest" pop-up and the messages wall ----------
+     DESIGN DRAFT: messages are kept in this browser only (WALL_KEY). When the real service is switched on,
+     wallLoad() and wallSend() will talk to prakashgosavi.com/api/ instead; nothing else changes. */
+  var WALL_KEY = "pg-ledger-wall-draft", wallSeen = {};
+  function wallLoad() { try { return Promise.resolve(JSON.parse(localStorage.getItem(WALL_KEY)) || []); } catch (e) { return Promise.resolve([]); } }
+  function wallSend(m) { return wallLoad().then(function (list) { list.unshift(m); localStorage.setItem(WALL_KEY, JSON.stringify(list.slice(0, 200))); }); }
+  function ago(t) {
+    var s = Math.max(0, (Date.now() - t) / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60), d = Math.floor(h / 24);
+    if (s < 50) return "just now";
+    if (m < 60) return m + (m === 1 ? " minute ago" : " minutes ago");
+    if (h < 24) return h + (h === 1 ? " hour ago" : " hours ago");
+    if (d === 1) return "yesterday";
+    if (d < 30) return d + " days ago";
+    return fmtDate(new Date(t - new Date(t).getTimezoneOffset() * 60000).toISOString().slice(0, 10));
+  }
+  function renderWall() {
+    wallLoad().then(function (list) {
+      var ol = $("wallList");
+      if (!list.length) { ol.innerHTML = "<li class='none'>No messages yet. Be the first to say something!</li>"; return; }
+      ol.innerHTML = list.map(function (m) {
+        var id = m.t + "|" + m.name, isNew = Object.keys(wallSeen).length && !wallSeen[id]; wallSeen[id] = 1;
+        return "<li class='" + (isNew ? "new" : "") + "'><div class='who2'>" + esc(m.name || "Anonymous") + " said:</div><div class='msg'>" + esc(m.msg) + "</div><time datetime='" + new Date(m.t).toISOString() + "'>" + ago(m.t) + "</time></li>";
+      }).join("");
+      if (!Object.keys(wallSeen).length) wallSeen["_"] = 1;
+    });
+  }
+  setInterval(renderWall, 30000);   // keeps "2 minutes ago" fresh (and, once live, brings in new messages)
+
+  var fbReturn = null;
+  function fbOpen() {
+    fbReturn = document.activeElement;
+    $("fbForm").hidden = false; $("fbThanks").hidden = true; $("fbBack").hidden = false;
+    document.body.style.overflow = "hidden"; setTimeout(function () { $("fbName").focus(); }, 50);
+  }
+  function fbClose() {
+    $("fbBack").hidden = true; document.body.style.overflow = "";
+    if (fbReturn && fbReturn.focus) fbReturn.focus();
+  }
+  document.addEventListener("click", function (e) { if (e.target.closest("[data-open-fb]")) fbOpen(); });
+  $("fbClose").addEventListener("click", fbClose);
+  $("fbCancel").addEventListener("click", fbClose);
+  $("fbBack").addEventListener("click", function (e) { if (e.target === this) fbClose(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("fbBack").hidden) fbClose(); });
+  $("fbMsg").addEventListener("input", function () { $("fbCount").textContent = this.value.length + " / 500"; });
+  $("fbSend").addEventListener("click", function () {
+    var msg = $("fbMsg").value.trim(), name = $("fbName").value.trim().replace(/\s+/g, " ");
+    if (msg.length < 3) { $("fbMsg").focus(); toast("Please type your message first"); return; }
+    var btn = this; btn.disabled = true;
+    wallSend({ name: name || "Anonymous", msg: msg, t: Date.now() }).then(function () {
+      $("fbForm").hidden = true; $("fbThanks").hidden = false;
+      $("fbName").value = ""; $("fbMsg").value = ""; $("fbCount").textContent = "0 / 500";
+      renderWall();
+      setTimeout(function () { btn.disabled = false; fbClose(); }, 1800);
+    });
+  });
+
   function renderAll() { renderSummary(); renderBets(); renderAnalysis(); renderWelcome(); }
   fillLists(); renderSettings(); resetForm(); renderAll();
+  renderWall();
   show(state.bets.length ? "summary" : "why");   // newcomers read "Why this tool?" first; regulars go straight to their figures
 })();
 </script>
