@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Punter's Ledger Tool: a free gift from Prakash Gosavi</title>
+<title>The Punter's Ledger&trade; Tool: a free gift from Prakash Gosavi</title>
 <meta name="description" content="Keep an honest record of every bet and see what really makes you money. Free, no sign-up; your bets stay on your own device.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="pg-preview" content="1">
@@ -33,7 +33,7 @@
   <a class="nav-brand" href="/preview-2811/" aria-label="Prakash Gosavi, home"><img class="avatar" src="/preview-2811/images/prakash.jpg?v=5" alt=""><span>Prakash Gosavi</span></a>
   <ul>
   <li><a href="/preview-2811/#raceday">Races</a></li>
-  <li><a class="ledger on" href="/preview-2811/punters-ledger/"><span class="nl-long">Punter&rsquo;s </span>Ledger<span class="nav-free">Free</span></a></li>
+  <li><a class="ledger on" href="/preview-2811/punters-ledger/"><span class="nl-long">Punter&rsquo;s </span>Ledger<sup class="nav-tm">&trade;</sup><span class="nav-free">Free</span></a></li>
   <li><a class="cta" href="/preview-2811/#membership">Audio</a></li>
   <li><a href="/preview-2811/#learn">Learn DH</a></li>
   <li><a class="owners" href="/preview-2811/owners-advisory/">For Horse-Owners</a></li>
@@ -53,8 +53,9 @@
   <div class="wrap">
     <div class="brand">
       <span class="gift" role="note"><b>Free gift</b><small>No strings attached</small></span>
-      <h1>The Punter’s Ledger Tool</h1>
+      <h1>The Punter’s Ledger<sup class="tm">™</sup> Tool</h1>
       <p class="tagline">Your performance, honestly recorded</p>
+      <button type="button" class="tour-btn" data-tour>&#9654; Take a tour <small>how to use it, step by step</small></button>
       <p class="lt-byline">Conceived by <b>Prakash Gosavi</b>, Inventor of Dynamic Handicapping, as a much-needed tool to help every punter, and given to you as a <b>FREE GIFT</b>.</p>
     </div>
     <div class="who">No sign-up · no payment<br>Your bets stay on your own phone or computer</div>
@@ -77,6 +78,7 @@
   <section class="view" id="v-why">
     <article class="why">
       <h2 class="why-title">Why this tool?</h2>
+      <p class="tour-strip">New to this? <button type="button" class="btn small" data-tour>&#9654; Take the picture tour</button> <button type="button" class="btn small alt" data-video>&#9654; Watch the video (with voice)</button></p>
 
       <h3>Your memory is a poor bookkeeper</h3>
       <p>Ask any punter how his season went, and you’ll usually hear about the 20/1 winner he caught at Pune. You won’t hear about the eleven short-priced favourites he backed that were beaten. That isn’t dishonesty. It’s how the human mind works: we remember the wins and quietly forget the losses.</p>
@@ -114,6 +116,7 @@
       <div class="why-cta">
         <button type="button" class="btn" data-go="add">Add your first bet</button>
         <button type="button" class="btn gold" data-go="demo">Try it with made-up sample bets</button>
+        <button type="button" class="btn alt" data-tour>&#9654; Take the tour</button>
       </div>
     </article>
   </section>
@@ -130,6 +133,11 @@
     </div>
     <div id="hasBets">
     <div class="samplenote"><b>These are MADE-UP sample bets.</b> They are here only to show how this page works. They are not any person’s real betting figures. <button type="button" class="btn small alt" data-clear-sample>Delete the samples and start your own</button></div>
+    <div class="panel lt-plans" id="plansPanel" hidden>
+      <h2>MyBetPlan</h2>
+      <p class="sub">Bets you planned but haven’t confirmed yet. They are <b>not counted</b> in any figures. When you place one, tap <b>“I placed it”</b> and fill in the real amount and odds. If you didn’t bet, tap <b>“Didn’t bet”</b>.</p>
+      <div class="scroll" id="plansList"></div>
+    </div>
     <div class="taxbar">
       <div class="tb-text"><b>Your imaginary tax level</b>Pick the imaginary tax level at which you think you could make money at this game. Once you choose the imaginary level of tax, every figure on this page will be worked out at this level.</div>
       <div class="tb-pick">
@@ -162,6 +170,9 @@
     <p class="label" id="formLabel">New bet</p>
     <h2 style="margin:0 0 16px;font-size:34px" id="formTitle">Add a bet</h2>
     <form class="bet" id="betForm" autocomplete="off">
+      <div class="f w4 kind-f"><label>What are you saving?</label>
+        <div class="seg kind" id="b-kind" role="group" aria-label="Placed bet or plan"><button type="button" data-val="placed" class="on">&#10003; A bet I placed</button><button type="button" data-val="plan">&#9998; MyBetPlan <small>(a plan, not placed yet)</small></button></div>
+        <span class="hint" id="kindHint"></span></div>
       <div class="f calwrap"><label for="dateBtn">Date</label>
         <input type="hidden" id="b-date">
         <button type="button" class="datebtn" id="dateBtn" aria-haspopup="dialog"></button>
@@ -182,10 +193,12 @@
 
       <div class="f"><label>Bet type</label><div class="seg" id="b-type"><button type="button" data-val="Win" class="on">Win</button><button type="button" data-val="Place">Place</button></div></div>
       <div class="f"><label for="b-stake">Amount risked (Rs)</label><input type="number" id="b-stake" min="1" step="1" inputmode="numeric" required></div>
-      <div class="f"><label for="b-odds">Odds</label><input id="b-odds" placeholder="e.g. 5/2, 7/4, evens, 3" required><span class="hint" id="oddsHint">Written as “to 1”: 3 means 3/1</span></div>
+      <div class="f odds-f"><label for="b-odds">Odds</label>
+        <div class="seg ofmt" id="b-ofmt" role="group" aria-label="How you write the odds"><button type="button" data-val="dec" class="on">Decimal <small>2.50</small></button><button type="button" data-val="frac">Fraction <small>5/2</small></button></div>
+        <input id="b-odds" inputmode="decimal" placeholder="e.g. 2.50 or 3.75" required><span class="hint" id="oddsHint"></span></div>
       <div class="f"><label for="b-taxrate">Your tax level (%)</label><input type="number" id="b-taxrate" min="0" max="100" step="0.5" inputmode="decimal"><span class="hint">imaginary; the same for all your bets</span></div>
 
-      <div class="f w2"><label for="b-result">Result</label>
+      <div class="f w2" id="resultF"><label for="b-result">Result</label>
         <select id="b-result">
           <option value="pending">Waiting for result</option>
           <option value="won">Won</option>
@@ -213,11 +226,12 @@
     <div class="filters">
       <div class="f"><label for="q">Search</label><input id="q" placeholder="horse, jockey, trainer"></div>
       <div class="f"><label for="fc">Centre</label><select id="fc"><option value="">All</option></select></div>
-      <div class="f"><label for="fr">Result</label><select id="fr"><option value="">All</option><option value="won">Won</option><option value="lost">Lost</option><option value="pending">Waiting</option><option value="dh">Dead-heat</option><option value="wd">Withdrawn / void</option></select></div>
+      <div class="f"><label for="fr">Result</label><select id="fr"><option value="">All</option><option value="won">Won</option><option value="lost">Lost</option><option value="pending">Waiting</option><option value="dh">Dead-heat</option><option value="wd">Withdrawn / void</option><option value="plan">MyBetPlan</option></select></div>
       <div class="f"><label for="ffrom">From</label><input type="date" id="ffrom"></div>
       <div class="f"><label for="fto">To</label><input type="date" id="fto"></div>
     </div>
     <p class="note" id="betsCount"></p>
+    <p class="note order-note">Each day’s bets are listed <b>in the order you placed them</b>, because your bank moves bet by bet. Use <b>▲ ▼</b> to move a bet earlier or later in its day; a new bet goes to the end of its day.</p>
     <div class="scroll" id="betsTable"></div>
   </section>
 
@@ -255,6 +269,7 @@
         <label class="btn alt" style="cursor:pointer">Restore backup<input type="file" id="importJson" accept=".json" hidden></label>
         <button class="btn alt" id="exportCsv">Download for Excel</button>
       </div>
+      <p class="note" style="margin-top:12px">Not sure how? <button type="button" class="linkbtn" data-tour="backup">&#9654; See it step by step in the tour</button></p>
     </div>
     <div class="panel">
       <h2>Starting capital</h2>
@@ -311,6 +326,33 @@
       <h2>Thank you!</h2>
       <p>Your message has been received. It will appear on the wall once it has been checked. Taking you back to where you were…</p>
     </div>
+  </div>
+</div>
+
+<!-- "Take a tour": a picture-by-picture guide (pictures in /punters-ledger/tour/, made by Builder\make_tour.py) -->
+<div class="tour-back" id="tourBack" hidden>
+  <div class="tour-box" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <button type="button" class="tour-x" id="tourClose" aria-label="Close the tour">×</button>
+    <div class="tour-pic"><img id="tourImg" alt=""></div>
+    <div class="tour-text">
+      <p class="tour-step" id="tourStep"></p>
+      <h2 id="tourTitle"></h2>
+      <p id="tourBody"></p>
+      <p class="tour-vid"><button type="button" class="linkbtn" data-video>&#9654; Prefer to listen? Watch this as a video with voice</button></p>
+      <div class="tour-dots" id="tourDots"></div>
+      <div class="tour-nav">
+        <button type="button" class="btn alt" id="tourPrev">&#8249; Back</button>
+        <button type="button" class="btn" id="tourNext">Next &#8250;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- The same tour as a narrated video (tour/tour.mp4, made by Builder\make_tour_video.py) -->
+<div class="vid-back" id="vidBack" hidden>
+  <div class="vid-box" role="dialog" aria-modal="true" aria-label="How to use the tool: video">
+    <button type="button" class="tour-x" id="vidClose" aria-label="Close the video">×</button>
+    <video id="tourVideo" controls playsinline preload="none" poster="tour/welcome.jpg"></video>
   </div>
 </div>
 

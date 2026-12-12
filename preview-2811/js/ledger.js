@@ -26,22 +26,42 @@
   function fmtDate(iso) { var d = new Date(iso + "T00:00"); return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }
   function toast(msg) { var t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(function () { t.style.display = "none"; }, 2200); }
 
-  /* ---------- Odds: "5/2", "5-2", "7 to 4", "evens", "3" (= 3/1). Returns profit per Rs 1 ---------- */
-  function parseOdds(txt) {
+  /* ---------- Odds. Returns PROFIT per Rs 1 staked.
+     Two ways of writing them (owner, 12 Dec 2026: most Indian punters think in DECIMAL odds):
+       "dec"  decimal:  2.50 = Rs 2.50 back for every Re 1, stake included (= 6/4)
+       "frac" fraction: 5/2, 5-2, 7 to 4, evens; a plain number is "to 1" (3 = 3/1)
+     "5/2" and "evens" are always fractions. Bets saved before the choice existed have no oddsFmt and are fractions. ---------- */
+  function parseOdds(txt, fmt) {
     if (txt == null) return NaN;
     var s = String(txt).trim().toLowerCase();
     if (/^ev(en)?s?$/.test(s)) return 1;
     var m = s.match(/^(\d+(?:\.\d+)?)\s*(?:\/|-|to)\s*(\d+(?:\.\d+)?)$/);
     if (m) return +m[2] > 0 ? +m[1] / +m[2] : NaN;
-    if (/^\d+(\.\d+)?$/.test(s)) return +s;
+    if (/^\d*\.?\d+$/.test(s)) { var v = +s; return fmt === "dec" ? (v > 1 ? v - 1 : NaN) : v; }
     return NaN;
+  }
+  function betOdds(b) { return parseOdds(b.odds, b.oddsFmt || "frac"); }
+  // the fractions bookmakers actually quote (so 2.50 shows as 6/4, not 3/2)
+  var BOOK = "1/5 2/9 1/4 2/7 3/10 1/3 4/11 2/5 4/9 1/2 8/15 4/7 8/13 4/6 8/11 4/5 5/6 10/11 11/10 6/5 5/4 11/8 6/4 13/8 7/4 15/8 9/4 5/2 11/4 10/3 7/2 9/2 11/2 13/2 15/2 17/2".split(" ");
+  function fmtFrac(o) {   // profit per Re 1 -> "6/4", "evens", "5/1" ... or "2.37 to 1"
+    if (Math.abs(o - 1) < 0.005) return "evens";
+    for (var j = 0; j < BOOK.length; j++) { var q = BOOK[j].split("/"); if (Math.abs(o - q[0] / q[1]) < 0.005) return BOOK[j]; }
+    if (Math.abs(o - Math.round(o)) < 0.005) return Math.round(o) + "/1";
+    var dens = [2, 4, 5, 8, 10, 3, 6, 20];
+    for (var i = 0; i < dens.length; i++) { var n = o * dens[i]; if (Math.abs(n - Math.round(n)) < 0.011) return Math.round(n) + "/" + dens[i]; }
+    return o.toFixed(2) + " to 1";
+  }
+  function oddsLabel(b) {   // how the odds are shown in lists
+    var s = String(b.odds), plain = /^\d*\.?\d+$/.test(s.trim());
+    return plain && (b.oddsFmt || "frac") === "frac" ? s + "/1" : s;
   }
 
   /* ---------- Money for one bet ---------- */
   function calc(b, ratePct) {
-    var stake = +b.stake || 0, o = parseOdds(b.odds), rate = (ratePct == null ? +state.taxRate || 0 : ratePct) / 100;
+    var stake = +b.stake || 0, o = betOdds(b), rate = (ratePct == null ? +state.taxRate || 0 : ratePct) / 100;
     var taxStake = stake * rate;   // in India the tax is always paid on the bet amount (owner, 12 Dec 2026)
     var r = { outlay: stake + taxStake, tax: 0, ret: 0, pl: 0, settled: true };
+    if (b.result === "plan") return { outlay: 0, tax: 0, ret: 0, pl: 0, settled: false, plan: true };   // a plan counts for nothing until placed
     if (b.result === "pending") { r.settled = false; r.tax = taxStake; return r; }
     if (b.result === "wd" || b.result === "void") { r.outlay = 0; return r; }
     var gross = 0;
@@ -54,19 +74,43 @@
     return r;
   }
 
-  function sorted(bets) {
-    return bets.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.race - b.race) || (a.created - b.created); });
+  /* ---------- Order of bets. The bank moves bet by bet, so the ORDER within a day matters (owner, 12 Dec 2026).
+     Each bet has seq = its place in its day. Old bets without one are put in race order once; new bets go to the
+     end of their day; ▲ ▼ in "All Your Bets" swap a bet with its neighbour in the same day. ---------- */
+  function fixSeq() {
+    var byDay = {};
+    state.bets.forEach(function (b) { (byDay[b.date] = byDay[b.date] || []).push(b); });
+    Object.keys(byDay).forEach(function (d) {
+      var day = byDay[d];
+      if (day.every(function (b) { return typeof b.seq === "number"; })) return;
+      day.sort(function (a, b) { return (typeof a.seq === "number" && typeof b.seq === "number" ? a.seq - b.seq : 0) || (a.race - b.race) || (a.created - b.created); })
+         .forEach(function (b, i) { b.seq = i + 1; });
+    });
+  }
+  function nextSeq(date, exceptId) {
+    return state.bets.reduce(function (m, b) { return b.date === date && b.id !== exceptId && typeof b.seq === "number" ? Math.max(m, b.seq) : m; }, 0) + 1;
+  }
+  function sorted(bets) {   // oldest first; within a day, in the order the bets were placed
+    return bets.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : ((a.seq || 0) - (b.seq || 0)) || (a.race - b.race) || (a.created - b.created); });
+  }
+  function moveBet(id, dir) {
+    var b = state.bets.find(function (x) { return x.id === id; }); if (!b) return;
+    var day = sorted(state.bets.filter(function (x) { return x.date === b.date; })), i = day.indexOf(b), j = i + dir;
+    if (j < 0 || j >= day.length) return;
+    var other = day[j], t = b.seq; b.seq = other.seq; other.seq = t;
+    save(); renderAll();
   }
 
   /* ---------- Stats over a list ---------- */
   function stats(list, ratePct) {
     var s = { n: 0, settled: 0, wins: 0, staked: 0, pl: 0, tax: 0, winOdds: 0, pending: 0, pendingAmt: 0 };
     list.forEach(function (b) {
+      if (b.result === "plan") return;   // plans are not bets yet
       var c = calc(b, ratePct); s.n++;
       if (!c.settled) { s.pending++; s.pendingAmt += c.outlay; return; }
       if (b.result === "wd" || b.result === "void") return;
       s.settled++; s.staked += c.outlay; s.pl += c.pl; s.tax += c.tax;
-      if (b.result === "won" || b.result === "dh2" || b.result === "dh3") { s.wins++; s.winOdds += parseOdds(b.odds); }
+      if (b.result === "won" || b.result === "dh2" || b.result === "dh3") { s.wins++; s.winOdds += betOdds(b); }
     });
     s.strike = s.settled ? s.wins / s.settled * 100 : 0;
     s.roi = s.staked ? s.pl / s.staked * 100 : 0;
@@ -97,7 +141,7 @@
       tile("Return on money risked", "<span class='" + cls(s.roi) + "'>" + pct(s.roi) + "</span>", rs(s.staked) + " risked in all") +
       tile("Bets settled", s.settled, s.pending ? s.pending + " waiting for result" : "none waiting") +
       tile("Winners", s.wins, "strike rate " + s.strike.toFixed(1) + "%") +
-      tile("Average winning odds", s.wins ? s.avgWinOdds.toFixed(2) + "/1" : "–", "") +
+      tile("Average winning odds", s.wins ? (1 + s.avgWinOdds).toFixed(2) : "–", s.wins ? "decimal · as a fraction " + fmtFrac(s.avgWinOdds) : "") +
       tile("Imaginary tax at " + state.taxRate + "%", rs(s.tax), "on every bet amount") +
       tile("Worst fall from top", "<span class='" + (bs.dd ? "down" : "") + "'>" + rs(bs.dd) + "</span>", "highest bank " + rs(bs.peak)) +
       tile("Longest losing run", bs.worstRun + " bets", bs.run ? "current: " + bs.run + " losers in a row" : "last bet was not a loser");
@@ -128,6 +172,9 @@
 
     var pend = sorted(state.bets.filter(function (b) { return b.result === "pending"; }));
     $("pendingList").innerHTML = pend.length ? betsTableHtml(pend, true) : "<p class='empty'>No bets waiting.</p>";
+    var plans = sorted(state.bets.filter(function (b) { return b.result === "plan"; }));
+    $("plansPanel").hidden = !plans.length;
+    $("plansList").innerHTML = plans.length ? betsTableHtml(plans, true) : "";
   }
   function renderTaxBar() {
     var cur = String(+state.taxRate), preset = false;
@@ -191,27 +238,38 @@
   }
 
   /* ---------- Bets table ---------- */
-  var RES = { pending: ["pending", "Waiting"], won: ["won", "Won"], lost: ["lost", "Lost"], dh2: ["dh", "Dead-heat ½"], dh3: ["dh", "Dead-heat ⅓"], wd: ["wd", "Withdrawn"], void: ["void", "Void"] };
-  function betsTableHtml(list, compact) {
-    var h = "<table class='t bets'><thead><tr><th>Date</th><th>Race</th><th>Horse</th><th>Jockey / Trainer</th><th class='num'>Risked</th><th class='num'>Odds</th><th>Result</th><th class='num'>Profit / loss</th><th></th></tr></thead><tbody>";
+  var RES = { plan: ["plan", "Plan"], pending: ["pending", "Waiting"], won: ["won", "Won"], lost: ["lost", "Lost"], dh2: ["dh", "Dead-heat ½"], dh3: ["dh", "Dead-heat ⅓"], wd: ["wd", "Withdrawn"], void: ["void", "Void"] };
+  function betsTableHtml(list, compact, withOrder) {
+    var h = "<table class='t bets'><thead><tr>" + (withOrder ? "<th>Order</th>" : "") + "<th>Date</th><th>Race</th><th>Horse</th><th>Jockey / Trainer</th><th class='num'>Risked</th><th class='num'>Odds</th><th>Result</th><th class='num'>Profit / loss</th><th></th></tr></thead><tbody>";
+    var dayCount = {};
+    if (withOrder) state.bets.forEach(function (b) { dayCount[b.date] = (dayCount[b.date] || 0) + 1; });
     list.forEach(function (b) {
-      var c = calc(b), r = RES[b.result] || RES.pending;
-      h += "<tr><td data-k='Date'>" + fmtDate(b.date) + "</td>" +
+      var c = calc(b), r = RES[b.result] || RES.pending, plan = b.result === "plan";
+      var pos = withOrder ? sorted(state.bets.filter(function (x) { return x.date === b.date; })).indexOf(b) + 1 : 0;
+      var actions = plan
+        ? "<button class='go' data-placed='" + b.id + "'>&#10003; I placed it</button><button data-edit='" + b.id + "'>Edit</button><button data-del='" + b.id + "' data-label=\"Didn't bet\">Didn't bet</button>"
+        : (b.result === "pending" ? "<button data-res='" + b.id + "'>Result</button>" : "") + "<button data-edit='" + b.id + "'>Edit</button><button data-del='" + b.id + "'>Delete</button>";
+      h += "<tr class='" + (plan ? "is-plan" : "") + "'>" +
+        (withOrder ? "<td class='ord' data-k='Order'><span class='ordno'>" + pos + " of " + dayCount[b.date] + "</span>" +
+          "<button class='mv' data-up='" + b.id + "' aria-label='Move earlier'" + (pos === 1 ? " disabled" : "") + ">&#9650;</button>" +
+          "<button class='mv' data-down='" + b.id + "' aria-label='Move later'" + (pos === dayCount[b.date] ? " disabled" : "") + ">&#9660;</button></td>" : "") +
+        "<td data-k='Date'>" + fmtDate(b.date) + "</td>" +
         "<td data-k='Race'>" + esc(b.centre) + " · R" + esc(b.race) + "</td>" +
         "<td class='horse'><b>" + (b.hno ? "(" + esc(b.hno) + ") " : "") + esc(b.horse) + "</b>" + (b.type === "Place" ? " <span class='pill wd'>Place</span>" : "") + (b.notes && !compact ? "<br><span class='note'>" + esc(b.notes) + "</span>" : "") + "</td>" +
         "<td data-k='Jockey / Trainer'>" + esc(b.jockey || "–") + " / " + esc(b.trainer || "–") + "</td>" +
-        "<td class='num' data-k='Risked'>" + rs(b.stake) + "</td>" +
-        "<td class='num' data-k='Odds'>" + esc(b.odds) + "</td>" +
+        "<td class='num' data-k='Risked'>" + (+b.stake ? rs(b.stake) : "–") + "</td>" +
+        "<td class='num' data-k='Odds'>" + (b.odds ? esc(oddsLabel(b)) : "–") + "</td>" +
         "<td><span class='pill " + r[0] + "'>" + r[1] + "</span></td>" +
         "<td class='num " + cls(c.pl) + "' data-k='Profit / loss'><b>" + (c.settled ? rs(c.pl, true) : "–") + "</b></td>" +
-        "<td class='row-actions'>" + (b.result === "pending" ? "<button data-res='" + b.id + "'>Result</button>" : "") + "<button data-edit='" + b.id + "'>Edit</button><button data-del='" + b.id + "'>Delete</button></td></tr>";
+        "<td class='row-actions'>" + actions + "</td></tr>";
     });
     return h + "</tbody></table>";
   }
 
   function renderBets() {
     var q = $("q").value.trim().toLowerCase(), fc = $("fc").value, fr = $("fr").value, f1 = $("ffrom").value, f2 = $("fto").value;
-    var list = sorted(state.bets).reverse().filter(function (b) {
+    // newest DAY first, but each day in the order its bets were placed (so ▲ always means "earlier")
+    var list = sorted(state.bets).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.seq || 0) - (b.seq || 0); }).filter(function (b) {
       if (q && (b.horse + " " + b.jockey + " " + b.trainer + " " + b.notes).toLowerCase().indexOf(q) < 0) return false;
       if (fc && b.centre !== fc) return false;
       if (f1 && b.date < f1) return false;
@@ -223,7 +281,7 @@
     });
     var s = stats(list);
     $("betsCount").innerHTML = list.length + " bets shown · profit/loss <b class='" + cls(s.pl) + "'>" + rs(s.pl, true) + "</b> · return " + "<b class='" + cls(s.roi) + "'>" + pct(s.roi) + "</b>";
-    $("betsTable").innerHTML = list.length ? betsTableHtml(list) : "<p class='empty'>No bets match. Add your first bet with “+ Add a Bet”.</p>";
+    $("betsTable").innerHTML = list.length ? betsTableHtml(list, false, true) : "<p class='empty'>No bets match. Add your first bet with “+ Add a Bet”.</p>";
   }
 
   /* ---------- Analysis ---------- */
@@ -234,7 +292,7 @@
       case "centre": return b.centre;
       case "jockey": return b.jockey || "(not entered)";
       case "trainer": return b.trainer || "(not entered)";
-      case "odds": return oddsBand(parseOdds(b.odds));
+      case "odds": return oddsBand(betOdds(b));
       case "type": return b.type;
       case "month": return b.date.slice(0, 7);
       case "stake": return stakeBand(+b.stake);
@@ -267,18 +325,41 @@
   /* ---------- Form ---------- */
   function segVal(id) { return $(id).querySelector(".on").dataset.val; }
   function setSeg(id, v) { $(id).querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.val === String(v)); }); }
-  ["b-type"].forEach(function (id) {
-    $(id).addEventListener("click", function (e) { if (e.target.dataset.val) { setSeg(id, e.target.dataset.val); updatePreview(); } });
+  ["b-type", "b-ofmt"].forEach(function (id) {
+    $(id).addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-val]");   // the tap may land on the small "2.50" / "5/2" text inside the button
+      if (!btn) return;
+      setSeg(id, btn.dataset.val);
+      if (id === "b-ofmt") { state.oddsFmt = btn.dataset.val; save(); oddsPlaceholder(); }   // remembered for next time
+      updatePreview();
+    });
   });
+  function oddsPlaceholder() { $("b-odds").placeholder = segVal("b-ofmt") === "dec" ? "e.g. 2.50 or 3.75" : "e.g. 5/2, 7/4, evens"; }
   function formBet() {
+    var plan = segVal("b-kind") === "plan";
     return { date: $("b-date").value, centre: $("b-centre").value, race: +$("b-race").value, hno: $("b-hno").value ? +$("b-hno").value : "", horse: $("b-horse").value.trim().toUpperCase(),
       jockey: $("b-jockey").value.trim(), trainer: $("b-trainer").value.trim(), type: segVal("b-type"), stake: +$("b-stake").value, odds: $("b-odds").value.trim(),
-      result: $("b-result").value, notes: $("b-notes").value.trim() };
+      oddsFmt: segVal("b-ofmt"), result: plan ? "plan" : $("b-result").value, notes: $("b-notes").value.trim() };
   }
+  /* Placed bet or just a plan (owner, 12 Dec 2026: punters plan in the morning, then confirm what they actually bet) */
+  function applyKind() {
+    var plan = segVal("b-kind") === "plan";
+    $("resultF").hidden = plan;
+    $("b-stake").required = !plan; $("b-odds").required = !plan;   // in the morning the odds may not be known yet
+    $("saveBtn").textContent = plan ? "Save to MyBetPlan" : "Save bet";
+    $("saveAnother").textContent = plan ? "Save & plan another in this race" : "Save & add another in this race";
+    $("kindHint").innerHTML = plan ? "<b>MyBetPlan</b>: a plan is <b>not counted</b> anywhere until you confirm it. Amount and odds can be left empty for now." : "";
+    updatePreview();
+  }
+  $("b-kind").addEventListener("click", function (e) { var btn = e.target.closest("button[data-val]"); if (btn) { setSeg("b-kind", btn.dataset.val); applyKind(); } });
   function updatePreview() {
-    var b = formBet(), o = parseOdds(b.odds), p = $("betPreview");
-    $("oddsHint").textContent = b.odds && isNaN(o) ? "Can’t read these odds. Try 5/2, 7-4, evens or 3" : (b.odds ? "= " + o.toFixed(2) + " to 1" : "Written as “to 1”: 3 means 3/1");
+    var b = formBet(), o = betOdds(b), p = $("betPreview"), dec = b.oddsFmt === "dec";
+    $("oddsHint").innerHTML = b.odds && isNaN(o)
+      ? (dec ? "Decimal odds must be more than 1, e.g. 2.50. For 5/2 or evens, tap “Fraction”." : "Can’t read these odds. Try 5/2, 7-4, evens or 3")
+      : (b.odds ? "= decimal <b>" + (1 + o).toFixed(2) + "</b> · fraction <b>" + fmtFrac(o) + "</b>"
+               : (dec ? "2.50 = Rs 2.50 back for every Re 1, stake included" : "5/2 = Rs 5 profit for every Rs 2 staked"));
     $("oddsHint").style.color = b.odds && isNaN(o) ? "var(--lose-fg)" : "";
+    if (b.result === "plan" && (!b.stake || isNaN(o))) { p.innerHTML = "This goes into <b>MyBetPlan</b> only. When you place the bet, tap <b>“I placed it”</b> on Your Summary and fill in the real amount and odds."; return; }
     if (!b.stake || isNaN(o)) { p.innerHTML = "Fill in the amount and the odds to see what this bet pays."; return; }
     var w = calc(Object.assign({}, b, { result: "won" })), l = calc(Object.assign({}, b, { result: "lost" }));
     p.innerHTML = "You pay <b>" + rs(w.outlay) + "</b>" + (+state.taxRate ? " (stake " + rs(b.stake) + " + " + state.taxRate + "% tax " + rs(b.stake * state.taxRate / 100) + ")" : "") +
@@ -421,8 +502,9 @@
   }); });
 
   function resetForm(keepRace) {
-    var keep = keepRace ? { date: $("b-date").value, centre: $("b-centre").value, race: $("b-race").value } : null;
+    var keep = keepRace ? { date: $("b-date").value, centre: $("b-centre").value, race: $("b-race").value, kind: segVal("b-kind") } : null;
     $("betForm").reset(); setSeg("b-type", "Win"); $("b-taxrate").value = state.taxRate;
+    setSeg("b-ofmt", state.oddsFmt || "dec"); oddsPlaceholder();   // decimal unless the punter chose fractions before
     setDate(keep ? keep.date : defaultDay());
     if (keep) { $("b-centre").value = keep.centre; $("b-race").value = keep.race; }
     else {
@@ -430,15 +512,23 @@
       var cs = RACEDAYS[$("b-date").value];   // on a race day, start with a centre that actually raced
       if (cs && cs.length && cs.indexOf($("b-centre").value) < 0) $("b-centre").value = cs[0];
     }
+    setSeg("b-kind", keep ? keep.kind : "placed");
     editingId = null; $("formTitle").textContent = "Add a bet"; $("formLabel").textContent = "New bet";
-    $("cancelEdit").style.display = "none"; $("saveAnother").style.display = ""; updatePreview(); updateCardInfo();
+    $("cancelEdit").style.display = "none"; $("saveAnother").style.display = ""; applyKind(); updateCardInfo();
   }
   function saveForm(another) {
     var f = $("betForm"); if (!f.reportValidity()) return;
-    var b = formBet();
-    if (isNaN(parseOdds(b.odds))) { $("b-odds").focus(); toast("Please check the odds"); return; }
-    if (editingId) { var old = state.bets.find(function (x) { return x.id === editingId; }); Object.assign(old, b); toast("Bet updated"); }
-    else { b.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); b.created = Date.now(); state.bets.push(b); toast("Bet saved: " + b.horse); }
+    var b = formBet(), plan = b.result === "plan";
+    if ((!plan || b.odds) && isNaN(betOdds(b))) { $("b-odds").focus(); toast("Please check the odds"); return; }
+    if (editingId) {
+      var old = state.bets.find(function (x) { return x.id === editingId; });
+      if (old.date !== b.date) b.seq = nextSeq(b.date, old.id);   // moved to another day: goes to the end of that day
+      Object.assign(old, b); toast(plan ? "MyBetPlan updated" : "Bet updated");
+    } else {
+      b.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); b.created = Date.now();
+      b.seq = nextSeq(b.date);                                      // a new bet goes to the end of its day
+      state.bets.push(b); toast((plan ? "Saved to MyBetPlan: " : "Bet saved: ") + b.horse);
+    }
     save(); fillLists(); renderAll();
     if (another) { resetForm(true); $("b-hno").focus(); } else { resetForm(); show("summary"); }
   }
@@ -446,24 +536,31 @@
   $("saveAnother").addEventListener("click", function () { saveForm(true); });
   $("cancelEdit").addEventListener("click", function () { resetForm(); show("bets"); });
 
-  function editBet(id, focusResult) {
+  function editBet(id, focusResult, placing) {
     var b = state.bets.find(function (x) { return x.id === id; }); if (!b) return;
     show("add"); editingId = id;
+    setSeg("b-kind", b.result === "plan" && !placing ? "plan" : "placed");
     setDate(b.date); $("b-centre").value = b.centre; $("b-race").value = b.race; $("b-hno").value = b.hno; $("b-horse").value = b.horse;
-    $("b-jockey").value = b.jockey; $("b-trainer").value = b.trainer; setSeg("b-type", b.type); $("b-stake").value = b.stake; $("b-odds").value = b.odds;
-    $("b-taxrate").value = state.taxRate; $("b-result").value = b.result; $("b-notes").value = b.notes;
-    $("formTitle").textContent = focusResult ? "Enter the result" : "Change this bet"; $("formLabel").textContent = b.horse + " · " + b.centre + " R" + b.race;
-    $("cancelEdit").style.display = ""; $("saveAnother").style.display = "none"; updatePreview(); updateCardInfo();
+    $("b-jockey").value = b.jockey; $("b-trainer").value = b.trainer; setSeg("b-type", b.type); $("b-stake").value = b.stake; $("b-odds").value = b.odds; setSeg("b-ofmt", b.oddsFmt || "frac"); oddsPlaceholder();
+    $("b-taxrate").value = state.taxRate; $("b-result").value = b.result === "plan" ? "pending" : b.result; $("b-notes").value = b.notes;
+    $("formTitle").textContent = placing ? "Confirm the bet you placed" : focusResult ? "Enter the result" : (b.result === "plan" ? "Change this MyBetPlan" : "Change this bet");
+    $("formLabel").textContent = b.horse + " · " + b.centre + " R" + b.race;
+    $("cancelEdit").style.display = ""; $("saveAnother").style.display = "none"; applyKind(); updateCardInfo();
+    if (placing) { $("saveBtn").textContent = "Save: I placed this bet"; $("kindHint").innerHTML = "Check the <b>amount</b> and the <b>odds you actually got</b>, then save."; (+b.stake ? $("b-odds") : $("b-stake")).focus(); }
     if (focusResult) $("b-result").focus();
   }
   document.addEventListener("click", function (e) {
-    var t = e.target;
+    var t = e.target.closest("button"); if (!t) return;
     if (t.dataset.edit) editBet(t.dataset.edit);
     if (t.dataset.res) editBet(t.dataset.res, true);
+    if (t.dataset.placed) editBet(t.dataset.placed, false, true);
+    if (t.dataset.up) moveBet(t.dataset.up, -1);
+    if (t.dataset.down) moveBet(t.dataset.down, 1);
     if (t.dataset.del) {
-      var b = state.bets.find(function (x) { return x.id === t.dataset.del; });
-      if (b && t.textContent !== "Sure?") { t.textContent = "Sure?"; t.style.color = "var(--lose-fg)"; setTimeout(function () { t.textContent = "Delete"; t.style.color = ""; }, 3000); return; }
-      state.bets = state.bets.filter(function (x) { return x.id !== t.dataset.del; }); save(); renderAll(); toast("Bet deleted");
+      var b = state.bets.find(function (x) { return x.id === t.dataset.del; }), label = t.dataset.label || "Delete";
+      if (b && t.textContent !== "Sure?") { t.textContent = "Sure?"; t.style.color = "var(--lose-fg)"; setTimeout(function () { t.textContent = label; t.style.color = ""; }, 3000); return; }
+      state.bets = state.bets.filter(function (x) { return x.id !== t.dataset.del; }); save(); renderAll();
+      toast(b && b.result === "plan" ? "Removed from MyBetPlan" : "Bet deleted");
     }
   });
 
@@ -500,12 +597,16 @@
 
   function download(name, text, type) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; a.click(); }
   $("exportCsv").addEventListener("click", function () {
-    var cols = ["date", "centre", "race", "hno", "horse", "jockey", "trainer", "type", "stake", "odds", "result", "notes"];
+    var cols = ["date", "centre", "race", "hno", "horse", "jockey", "trainer", "seq", "type", "stake", "odds", "oddsFmt", "result", "notes"];
     var lines = [cols.concat(["tax_level_pct", "tax", "profit_loss"]).join(",")];
     sorted(state.bets).forEach(function (b) { var c = calc(b); lines.push(cols.map(function (k) { return '"' + String(b[k] == null ? "" : b[k]).replace(/"/g, '""') + '"'; }).concat([state.taxRate, Math.round(c.tax), c.settled ? Math.round(c.pl) : ""]).join(",")); });
     download("punters-ledger-" + today() + ".csv", "﻿" + lines.join("\r\n"), "text/csv");
   });
-  $("exportJson").addEventListener("click", function () { download("punters-ledger-backup-" + today() + ".json", JSON.stringify(state, null, 1), "application/json"); });
+  $("exportJson").addEventListener("click", function () {
+    var name = "punters-ledger-backup-" + today() + ".json";
+    download(name, JSON.stringify(state, null, 1), "application/json");
+    toast("Backup saved as " + name + ". Look in your Downloads folder.");
+  });
   $("importJson").addEventListener("change", function () {
     var file = this.files[0]; if (!file) return;
     file.text().then(function (t) { var s = JSON.parse(t); if (!s.bets) throw 0; state = s; save(); fillLists(); renderAll(); toast("Backup restored: " + s.bets.length + " bets"); })
@@ -527,11 +628,11 @@
     var d = new Date(); d.setDate(d.getDate() - 70); var bets = [];
     for (var i = 0; i < 60; i++) {
       if (i % 4 === 0) d.setDate(d.getDate() + 3 + Math.floor(rnd() * 3));
-      var o = pick(odds), p = 1 / (1 + parseOdds(o)), r = rnd();
+      var o = pick(odds), p = 1 / (1 + parseOdds(o, "frac")), r = rnd();
       var res = r < p ? "won" : "lost"; if (rnd() < 0.04) res = "wd"; if (rnd() < 0.02) res = "dh2"; if (i >= 57) res = "pending";
       var iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
       bets.push({ id: "demo" + i, created: i, date: iso, centre: i < 20 ? "Pune" : "Mumbai", race: 1 + Math.floor(rnd() * 8), hno: 1 + Math.floor(rnd() * 12), horse: pick(horses), jockey: pick(jockeys), trainer: pick(trainers),
-        type: rnd() < 0.85 ? "Win" : "Place", stake: pick([500, 1000, 1000, 2000, 2500, 5000]), odds: o, result: res, notes: "" });
+        type: rnd() < 0.85 ? "Win" : "Place", stake: pick([500, 1000, 1000, 2000, 2500, 5000]), odds: (1 + parseOdds(o, "frac")).toFixed(2), oddsFmt: "dec", result: res, notes: "" });
     }
     state.bets = bets; state.capital = 50000; state.capDate = bets[0].date; save(); fillLists(); renderAll(); renderSettings(); show("summary"); toast("60 made-up sample bets loaded");
   });
@@ -595,6 +696,75 @@
   }
   setInterval(renderWall, 30000);   // keeps "2 minutes ago" fresh (and, once live, brings in new messages)
 
+  /* ---------- "Take a tour": picture-by-picture guide. Pictures are made by Builder\make_tour.py ---------- */
+  var TOUR = [
+    ["welcome", "Welcome to The Punter’s Ledger™ Tool", "A free tool to record every bet you make, and see honestly what is making you money and what isn’t. This short tour shows you how to use it. Tap <b>Next</b>."],
+    ["samples", "First, just try it", "Not ready to type your own bets yet? Tap the gold button to fill the tool with <b>60 made-up sample bets</b>, and look around. You can delete them any time."],
+    ["date", "Step 1: Tap “+ Add a Bet”, then the Date", "The calendar opens. <b>Only days with real racing in India are highlighted</b>, with the centres under the date (MUM = Mumbai, HYD = Hyderabad, and so on). Tap your race day."],
+    ["find", "Step 2: Type 3 letters of the horse or jockey", "In the green box, type the start of the <b>horse’s name</b> or the <b>jockey’s name</b>. That day’s runners appear in a list. Tap the right one."],
+    ["filled", "Step 3: Everything fills in by itself", "The <b>race number, horse number, horse, jockey and trainer</b> are filled in for you, straight from the race card. Nothing to look up."],
+    ["amount", "Step 4: Amount and odds, then Save", "Type how much you bet, and the odds. Tap <b>Decimal</b> (like 3.50) or <b>Fraction</b> (like 5/2), whichever you are used to. The box below shows what you get back if it wins. Then tap <b>Save bet</b>."],
+    ["result", "Step 5: After the race, enter the result", "Your bet waits under <b>“Waiting for result”</b> on Your Summary. Tap <b>Result</b> and choose Won, Lost, Dead-heat or Withdrawn."],
+    ["plan", "Planning in the morning? Use MyBetPlan", "At the top of <b>“+ Add a Bet”</b>, tap <b>“MyBetPlan”</b>. The odds can be left empty. Plans are <b>not counted</b> anywhere. At the races, tap <b>“I placed it”</b> on Your Summary and fill in the real amount and odds, or tap <b>“Didn’t bet”</b> to remove it."],
+    ["order", "Keep your bets in the right order", "Your bank moves bet by bet, so the order matters. In <b>All Your Bets</b>, each day’s bets are listed in the order you placed them. Use <b>▲ ▼</b> to move a bet earlier or later in its day."],
+    ["summary", "Your Summary: the honest truth", "Your bank, profit or loss, strike rate, average winning odds, longest losing run, and a chart of your bank after every bet. All worked out for you."],
+    ["tax", "Choose an imaginary tax level", "Pick 0%, 10%, 20%, 30%, 40%, or type your own. Every figure changes, and the table tells you <b>the tax level at which your betting stops making money</b>."],
+    ["works", "What works for you?", "Your bets grouped by centre, jockey, trainer, odds, month and stake size. See your <b>strengths</b>, and the habits that are <b>costing you money</b>."],
+    ["backup", "Save a backup of your bets", "Your bets live <b>only on this phone, in this browser</b>. Now and then, go to <b>Settings</b> and tap <b>Download backup</b>. Your phone saves a small file in its <b>Downloads</b> folder. Keep it safe: email it to yourself, or save it to Google Drive."],
+    ["restore", "New phone? Bring your bets with you", "Open this page on the new phone, go to <b>Settings</b>, tap <b>Restore backup</b> and choose your backup file. All your bets come back, exactly as they were."],
+    ["feedback", "Thank us, or suggest an improvement", "Tap the gold <b>“Thank us / Suggest”</b> button at the bottom of the screen. Use any made-up name, or none at all. Only your message is sent; <b>your bets never are</b>."]
+  ];
+  var tourAt = 0, tourReturn = null, TOUR_V = "1";
+  function tourShow(i) {
+    tourAt = Math.max(0, Math.min(TOUR.length - 1, i));
+    var t = TOUR[tourAt];
+    $("tourImg").src = "tour/" + t[0] + ".jpg?v=" + TOUR_V; $("tourImg").alt = t[1];
+    $("tourStep").textContent = "Tour · " + (tourAt + 1) + " of " + TOUR.length;
+    $("tourTitle").textContent = t[1]; $("tourBody").innerHTML = t[2];
+    $("tourPrev").disabled = tourAt === 0;
+    $("tourNext").innerHTML = tourAt === TOUR.length - 1 ? "Start now &#8250;" : "Next &#8250;";
+    $("tourDots").innerHTML = TOUR.map(function (x, k) { return "<button type='button' data-k='" + k + "' class='" + (k === tourAt ? "on" : "") + "' aria-label='Picture " + (k + 1) + "'></button>"; }).join("");
+    if (TOUR[tourAt + 1]) new Image().src = "tour/" + TOUR[tourAt + 1][0] + ".jpg?v=" + TOUR_V;   // load the next picture early
+  }
+  function tourOpen(startKey) {
+    tourReturn = document.activeElement;
+    var k = 0; TOUR.forEach(function (t, n) { if (t[0] === startKey) k = n; });
+    $("tourBack").hidden = false; document.body.style.overflow = "hidden"; tourShow(k); $("tourNext").focus();
+  }
+  function tourClose() { $("tourBack").hidden = true; document.body.style.overflow = ""; if (tourReturn && tourReturn.focus) tourReturn.focus(); }
+  document.addEventListener("click", function (e) { var b = e.target.closest("[data-tour]"); if (b) tourOpen(b.dataset.tour); });
+  $("tourClose").addEventListener("click", tourClose);
+  $("tourPrev").addEventListener("click", function () { tourShow(tourAt - 1); });
+  $("tourNext").addEventListener("click", function () { if (tourAt === TOUR.length - 1) { tourClose(); editingId = null; show("add"); } else tourShow(tourAt + 1); });
+  $("tourDots").addEventListener("click", function (e) { if (e.target.dataset.k) tourShow(+e.target.dataset.k); });
+  $("tourBack").addEventListener("click", function (e) { if (e.target === this) tourClose(); });
+  document.addEventListener("keydown", function (e) {
+    if ($("tourBack").hidden) return;
+    if (e.key === "Escape") tourClose();
+    if (e.key === "ArrowRight") tourShow(tourAt + 1);
+    if (e.key === "ArrowLeft") tourShow(tourAt - 1);
+  });
+  // the narrated video version of the tour
+  function vidOpen() {
+    if (!$("tourBack").hidden) tourClose();
+    var v = $("tourVideo");
+    if (!v.getAttribute("src")) v.src = "tour/tour.mp4?v=" + TOUR_V;   // loaded only when someone asks for it
+    $("vidBack").hidden = false; document.body.style.overflow = "hidden";
+    var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+  }
+  function vidClose() { var v = $("tourVideo"); v.pause(); $("vidBack").hidden = true; document.body.style.overflow = ""; }
+  document.addEventListener("click", function (e) { if (e.target.closest("[data-video]")) vidOpen(); });
+  $("vidClose").addEventListener("click", vidClose);
+  $("vidBack").addEventListener("click", function (e) { if (e.target === this) vidClose(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("vidBack").hidden) vidClose(); });
+
+  var tourX = null;   // swipe left / right on phones
+  $("tourBack").addEventListener("touchstart", function (e) { tourX = e.touches[0].clientX; }, { passive: true });
+  $("tourBack").addEventListener("touchend", function (e) {
+    if (tourX === null) return; var dx = e.changedTouches[0].clientX - tourX; tourX = null;
+    if (Math.abs(dx) > 50) tourShow(tourAt + (dx < 0 ? 1 : -1));
+  });
+
   var fbReturn = null;
   function fbOpen() {
     fbReturn = document.activeElement;
@@ -635,7 +805,7 @@
     if (window.ResizeObserver && menu) new ResizeObserver(setH).observe(menu);
   })();
 
-  function renderAll() { renderSummary(); renderBets(); renderAnalysis(); renderWelcome(); }
+  function renderAll() { fixSeq(); renderSummary(); renderBets(); renderAnalysis(); renderWelcome(); }
   fillLists(); renderSettings(); resetForm(); renderAll();
   renderWall();
   show("why");   // OWNER'S RULE (12 Dec 2026): always open on "Why this tool?", which explains the concept first
