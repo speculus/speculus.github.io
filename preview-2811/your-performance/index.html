@@ -140,6 +140,11 @@
   .cal .d.blank { visibility: hidden; }
   .cal .key { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 14px; color: var(--ink-soft); }
   .cal .key i { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; margin-right: 5px; }
+  .panel.privacy { border: 3px solid var(--green); border-top-width: 8px; }
+  .panel.privacy .big { font-size: 22px; line-height: 1.4; margin: 6px 0 12px; }
+  .panel.privacy ul { margin: 0 0 14px; padding-left: 22px; }
+  .panel.privacy li { margin-bottom: 8px; }
+  .panel.privacy p { margin: 0 0 14px; }
   .samplenote { display: none; background: #fff3cd; border: 2px dashed var(--wait-fg); padding: 12px 16px; margin-bottom: 18px; font-size: 18px; }
   .samplenote b { color: var(--lose-fg); }
   .samplenote .btn { margin-top: 8px; display: block; width: fit-content; }
@@ -230,7 +235,8 @@
   <section class="view on" id="v-summary">
     <div class="welcome" id="welcome">
       <h2>Keep an honest record of every bet</h2>
-      <p>See what really makes you money: which centre, which jockey, which odds. Then choose an imaginary tax level, 0%, 10%, 40% or any other, and see whether your bets would still make money at that level. No sign-up, nothing to pay. Your bets are kept only in this browser, on this device, and nobody else can see them.</p>
+      <p>See what really makes you money: which centre, which jockey, which odds. Then choose an imaginary tax level, 0%, 10%, 40% or any other, and see whether your bets would still make money at that level. No sign-up, nothing to pay.</p>
+      <p><b>Your bets stay only on this device of yours, in this browser.</b> Nothing you type is sent to our website. We cannot see it, and nobody else can either.</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap">
         <button class="btn" id="w-add">Add your first bet</button>
         <button class="btn gold" id="w-demo">Just try it with made-up sample bets</button>
@@ -348,7 +354,22 @@
 
   <!-- SETTINGS -->
   <section class="view" id="v-settings">
-    <div class="panel" style="margin-top:0">
+    <div class="panel privacy" style="margin-top:0">
+      <h2>Where are your bets kept?</h2>
+      <p class="big"><b>Only on this device of yours. And only in this browser on this device.</b></p>
+      <ul>
+        <li><b>Nothing you type here is ever sent to our website.</b> We cannot view your bets, your amounts, your horses or your results. Not even if we wanted to. Nobody else can either.</li>
+        <li><b>Clear your browser history, and all your data is gone for ever.</b> We cannot bring it back, because we never had it.</li>
+        <li>Your bets will <b>not</b> appear if you open this page on another phone, another computer, or even another browser on this same device.</li>
+      </ul>
+      <p>That’s precisely why, if you wish to save this data for any reason, you should <b>download a backup</b> now and then and keep the file safe. To carry on with your bets on another phone or computer, open this page there and tap <b>Restore backup</b>.</p>
+      <div class="actions" style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn" id="exportJson">Download backup</button>
+        <label class="btn alt" style="cursor:pointer">Restore backup<input type="file" id="importJson" accept=".json" hidden></label>
+        <button class="btn alt" id="exportCsv">Download for Excel</button>
+      </div>
+    </div>
+    <div class="panel">
       <h2>Starting capital</h2>
       <p class="sub">The money you set aside for betting. Everything is measured against this.</p>
       <form class="bet" id="capForm">
@@ -361,25 +382,12 @@
       </form>
     </div>
     <div class="panel">
-      <h2>Keep a copy</h2>
-      <p class="sub">Download your bets for Excel, or keep a backup file.</p>
-      <div class="actions" style="display:flex;gap:12px;flex-wrap:wrap">
-        <button class="btn alt" id="exportCsv">Download for Excel (CSV)</button>
-        <button class="btn alt" id="exportJson">Download backup</button>
-        <label class="btn alt" style="cursor:pointer">Restore backup<input type="file" id="importJson" accept=".json" hidden></label>
-      </div>
-    </div>
-    <div class="panel">
       <h2>Play with it</h2>
       <p class="sub">Load 60 made-up bets to see how the page works, then delete them and start your own book. Loading the samples replaces any bets in this browser, so download a backup first if you have real ones.</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap">
         <button class="btn gold" id="loadDemo">Fill with 60 made-up sample bets</button>
         <button class="btn danger" id="wipe">Delete all bets</button>
       </div>
-    </div>
-    <div class="panel">
-      <h2>Where are your bets kept?</h2>
-      <p class="sub" style="margin:0">Only in this browser on this device. Nothing is sent to our website. Clearing your browser history can wipe the book, and it won’t appear on your other phone or computer, so download a backup now and then and restore it on the other device if you need to.</p>
     </div>
     <p class="note" style="margin-top:22px">This is a record book only. Prakash Gosavi does not take or place bets.</p>
   </section>
