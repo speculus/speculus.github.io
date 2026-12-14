@@ -819,7 +819,7 @@
     ["date", "Step 1: Tap “+ Add a Bet”, then the Date", "The calendar opens. <b>Only days with real racing in India are highlighted</b>, with the centres under the date (MUM = Mumbai, HYD = Hyderabad, and so on). Tap your race day."],
     ["find", "Step 2: Type the first 3 letters of the horse or jockey", "In the green box, type the start of the <b>horse’s name</b> or the <b>jockey’s name</b>. That day’s runners appear in a list. Tap the right one."],
     ["filled", "Step 3: Everything fills in by itself", "The <b>race number, horse number, horse, jockey, trainer and distance</b> are filled in for you, straight from the race card. Nothing to look up."],
-    ["amount", "Step 4: Amount and odds, then Save", "Type how much you bet, and the odds. Tap <b>Decimal</b> (like 3.50) or <b>Fraction</b> (like 5/2), whichever you are used to. The box below shows what you get back if it wins. Then tap <b>Save bet</b>."],
+    ["amount", "Step 4: Fill up Amount and odds, then Save", "Type how much you bet, and the odds. Tap <b>Decimal</b> (like 3.50) or <b>Fraction</b> (like 5/2), whichever you are used to. The box below shows what you get back if it wins. Then tap <b>Save bet</b>."],
     ["result", "Step 5: After the race, enter the result", "Your bet waits under <b>“Waiting for result”</b> on Your Summary. Tap <b>Result</b> and choose Won, Lost, Dead-heat or Withdrawn."],
     // owner, 14 Dec 2026: newcomers make mistakes, so undoing them is shown in the tour
     ["reset", "Made a mistake? Reset it", "Everyone makes mistakes at first. On <b>Your Summary</b>, <b>+ Add a Bet</b> and <b>Your Bets</b>, tap <b>“Reset last entry”</b> to delete the bet you saved last, or <b>“Reset all entries”</b> to start afresh. The tool always asks you first."],
