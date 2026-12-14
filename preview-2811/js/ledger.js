@@ -731,7 +731,7 @@
     ["feedback", "Thank us, or suggest an improvement", "Tap the gold <b>“Thank us / Suggest”</b> button at the bottom of the screen. Use any made-up name, or none at all. Only your message is sent; <b>your bets never are</b>."]
   ];
   // 14 Dec 2026: light WebP pictures (~35 KB) framed on the part that matters, so the text is big and they load fast
-  var tourAt = 0, tourReturn = null, TOUR_V = "6";
+  var tourAt = 0, tourReturn = null, TOUR_V = "7";
   function tourPic(k) { return "tour/" + TOUR[k][0] + ".webp?v=" + TOUR_V; }
   function tourShow(i) {
     tourAt = Math.max(0, Math.min(TOUR.length - 1, i));
@@ -748,9 +748,30 @@
   }
   function tourOpen(startKey) {
     tourReturn = document.activeElement;
+    try { localStorage.setItem("pg-tour-taken", "1"); } catch (e) {}   // the slide-in card never comes back after this
+    nudgeHide();
     var k = 0; TOUR.forEach(function (t, n) { if (t[0] === startKey) k = n; });
     $("tourBack").hidden = false; document.body.style.overflow = "hidden"; tourShow(k); $("tourNext").focus();
   }
+  /* The "Take the quick tour" card (owner, 14 Dec 2026). The tour is NOT offered at the top, so visitors read
+     "Why this tool?" first. The card slides up once they are halfway through the write-up: once per visit, never
+     after the tour has been taken, and it goes away by itself when the "Start today" buttons come into view. */
+  var nudgeDone = false;
+  try { nudgeDone = localStorage.getItem("pg-tour-taken") === "1" || sessionStorage.getItem("pg-tour-nudged") === "1"; } catch (e) {}
+  function nudgeHide() { $("tourNudge").hidden = true; }
+  function nudgeCheck() {
+    var art = document.querySelector("#v-why.on .why"), cta = document.querySelector("#v-why.on .why-cta");
+    if (!art) { nudgeHide(); return; }   // only on "Why this tool?"
+    var r = art.getBoundingClientRect(), read = (window.innerHeight - r.top) / r.height;   // share of the write-up scrolled past
+    var ctaSeen = cta && cta.getBoundingClientRect().top < window.innerHeight;
+    if (!nudgeDone && read >= 0.5 && !ctaSeen) {
+      nudgeDone = true; try { sessionStorage.setItem("pg-tour-nudged", "1"); } catch (e) {}
+      $("tourNudge").hidden = false;
+    } else if (ctaSeen) nudgeHide();     // the same button is right there at the end
+  }
+  window.addEventListener("scroll", nudgeCheck, { passive: true });
+  $("tourNudgeX").addEventListener("click", nudgeHide);
+  document.querySelector("nav.tabs").addEventListener("click", function () { setTimeout(nudgeCheck, 0); });
   function tourClose() { $("tourBack").hidden = true; document.body.style.overflow = ""; if (tourReturn && tourReturn.focus) tourReturn.focus(); }
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-tour]"); if (b) tourOpen(b.dataset.tour); });
   $("tourClose").addEventListener("click", tourClose);

@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/preview-2811/css/site.css?v=74">
-<link rel="stylesheet" href="/preview-2811/css/ledger.css?v=74">
+<link rel="stylesheet" href="/preview-2811/css/site.css?v=75">
+<link rel="stylesheet" href="/preview-2811/css/ledger.css?v=75">
 </head>
 <body>
 <div class="ticker" style="--tk-dur:49s" data-until="2099-12-31T23:59" data-from="2026-12-13T14:40" role="marquee" aria-label="Announcement"><div class="tk-track"><span class="tk-half"><span class="tk-item">Save approx <b>Rs 150,000</b> by opting for <b>ANNUAL</b> subscription for <b>AUDIO clips</b> <i>(valid for one full year, 365 days, from your date of purchase)</i> directly to your Android phone.<span class="tk-sep" aria-hidden="true">|</span><a class="tk-link" href="/preview-2811/#plan-annual">Click this link</a> to book your slot now.</span><span class="tk-item">Save approx <b>Rs 150,000</b> by opting for <b>ANNUAL</b> subscription for <b>AUDIO clips</b> <i>(valid for one full year, 365 days, from your date of purchase)</i> directly to your Android phone.<span class="tk-sep" aria-hidden="true">|</span><a class="tk-link" href="/preview-2811/#plan-annual">Click this link</a> to book your slot now.</span></span><span class="tk-half" aria-hidden="true"><span class="tk-item">Save approx <b>Rs 150,000</b> by opting for <b>ANNUAL</b> subscription for <b>AUDIO clips</b> <i>(valid for one full year, 365 days, from your date of purchase)</i> directly to your Android phone.<span class="tk-sep" aria-hidden="true">|</span><a class="tk-link" href="/preview-2811/#plan-annual">Click this link</a> to book your slot now.</span><span class="tk-item">Save approx <b>Rs 150,000</b> by opting for <b>ANNUAL</b> subscription for <b>AUDIO clips</b> <i>(valid for one full year, 365 days, from your date of purchase)</i> directly to your Android phone.<span class="tk-sep" aria-hidden="true">|</span><a class="tk-link" href="/preview-2811/#plan-annual">Click this link</a> to book your slot now.</span></span></div></div>
@@ -53,7 +53,6 @@
       <span class="gift" role="note"><b>Free gift</b><small>No strings attached</small></span>
       <h1>The Punter’s Ledger<sup class="tm">™</sup> Tool</h1>
       <p class="tagline">Your performance, honestly recorded</p>
-      <button type="button" class="tour-btn" data-tour>&#9654; Take a tour <small>how to use it, step by step</small></button>
       <p class="lt-byline">Conceived by <b>Prakash Gosavi</b>, Inventor of Dynamic Handicapping, as a much-needed tool to help every punter, and given to you as a <b>FREE GIFT</b>.</p>
     </div>
     <div class="who">No sign-up · no payment<br>Your bets stay on your own phone or computer</div>
@@ -76,7 +75,6 @@
   <section class="view" id="v-why">
     <article class="why">
       <h2 class="why-title">Why this tool?</h2>
-      <p class="tour-strip">New to this? <button type="button" class="btn small" data-tour>&#9654; Take the picture tour</button></p>
 
       <h3>Your memory is a poor bookkeeper</h3>
       <p>Ask any punter how his season went, and you’ll usually hear about the 20/1 winner he caught at Pune. You won’t hear about the eleven short-priced favourites he backed that were beaten. That isn’t dishonesty. It’s how the human mind works: we remember the wins and quietly forget the losses.</p>
@@ -304,6 +302,13 @@
 </aside>
 </div>
 
+<!-- "Take the tour" card (owner, 14 Dec 2026): NOT at the top, so visitors read "Why this tool?" first. It slides in
+     once they are halfway through the write-up; once per visit, never again after the tour has been taken. -->
+<div class="tour-nudge" id="tourNudge" hidden>
+  <button type="button" class="tn-go" data-tour>&#9654; Take the quick tour <small>see how easy it is, step by step</small></button>
+  <button type="button" class="tn-x" id="tourNudgeX" aria-label="Close">×</button>
+</div>
+
 <!-- Floating "Thank us / Suggest" button and pop-up -->
 <button type="button" class="fb-fab" id="fbFab" data-open-fb aria-haspopup="dialog">💬 Thank us / Suggest</button>
 <div class="fb-back" id="fbBack" hidden>
@@ -349,8 +354,8 @@
 
 <div class="toast" id="toast"></div>
 </div>
-<script src="cards.js?v=74"></script>
-<script src="/preview-2811/js/ledger.js?v=74"></script>
+<script src="cards.js?v=75"></script>
+<script src="/preview-2811/js/ledger.js?v=75"></script>
 
 <footer id="contact">
   <div class="wrap">
@@ -422,6 +427,6 @@
 </dialog>
 <dialog class="result-dialog"><div class="rd-bar"><span><span class="rd-title">Race result</span> <small style="opacity:.8;text-transform:none">(Source: IndiaRace)</small></span><button type="button" class="rd-close">Close &times;</button></div><iframe title="Race result" src="about:blank"></iframe></dialog>
 <a class="to-top" href="#" aria-label="Back to top">&uarr;<span>Top</span></a>
-<script src="/preview-2811/js/site.js?v=74"></script>
+<script src="/preview-2811/js/site.js?v=75"></script>
 </body>
 </html>
