@@ -49,6 +49,8 @@
   .ledger nav.tabs .wrap { display: flex; gap: 0; overflow-x: auto; padding: 0; }
   .ledger nav.tabs button { flex: 1 0 auto; background: none; border: 0; padding: 15px 18px; font: 600 17px/1 var(--label); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; color: var(--ink); }
   .ledger nav.tabs button.on { background: var(--ink); color: #fff; }
+  /* "+ Add a Bet" in red while the visitor is on any OTHER tab (owner, 14 Dec 2026); unchanged once it is the open tab */
+  .ledger nav.tabs button[data-v="add"]:not(.on) { color: #d10000; font-weight: 700; }
   .ledger section.view { display: none; padding: 26px 0 50px; }
   .ledger section.view.on { display: block; }
   .ledger .label { font: 600 15px/1.4 var(--label); letter-spacing: .14em; text-transform: uppercase; color: var(--green); margin: 0 0 6px; }
