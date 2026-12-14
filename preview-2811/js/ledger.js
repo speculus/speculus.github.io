@@ -319,9 +319,9 @@
     var groups = {};
     state.bets.forEach(function (b) { var k = keyOf(b, curGroup); (groups[k] = groups[k] || []).push(b); });
     var rows = Object.keys(groups).map(function (k) { return [k, stats(groups[k])]; }).filter(function (r) { return r[1].settled > 0; });
-    var inOrder = ["odds", "stake", "month", "dist"].indexOf(curGroup) >= 0;
-    if (inOrder) rows.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
-    else rows.sort(function (a, b) { return b[1].pl - a[1].pl; });
+    // owner, 14 Dec 2026: EVERY grouping is sorted by profit, biggest profit at the top down to the biggest loss
+    var inOrder = false;
+    rows.sort(function (a, b) { return b[1].pl - a[1].pl; });
     rows = rows.map(function (r) {
       var name = r[0].replace(/^[a-f]: /, "");
       if (curGroup === "month") name = new Date(r[0] + "-01T00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" });
@@ -731,7 +731,7 @@
     ["feedback", "Thank us, or suggest an improvement", "Tap the gold <b>“Thank us / Suggest”</b> button at the bottom of the screen. Use any made-up name, or none at all. Only your message is sent; <b>your bets never are</b>."]
   ];
   // 14 Dec 2026: light WebP pictures (~35 KB) framed on the part that matters, so the text is big and they load fast
-  var tourAt = 0, tourReturn = null, TOUR_V = "5";
+  var tourAt = 0, tourReturn = null, TOUR_V = "6";
   function tourPic(k) { return "tour/" + TOUR[k][0] + ".webp?v=" + TOUR_V; }
   function tourShow(i) {
     tourAt = Math.max(0, Math.min(TOUR.length - 1, i));
