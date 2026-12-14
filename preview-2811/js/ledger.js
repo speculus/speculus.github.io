@@ -593,6 +593,7 @@
     if (v === "summary") renderSummary();
     if (v === "add" && !editingId) resetForm();
     window.scrollTo(0, 0);
+    sideTour();   // the "Take the quick tour" button above the wall depends on the tab
   }
   document.querySelector("nav.tabs").addEventListener("click", function (e) { var t = e.target.closest("button"); if (t) e = { target: t }; if (e.target.dataset.v) { if (e.target.dataset.v === "add") editingId = null; show(e.target.dataset.v); } });
   $("groupBtns").addEventListener("click", function (e) { if (e.target.dataset.g) { curGroup = e.target.dataset.g; this.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b === e.target); }); renderAnalysis(); } });
@@ -748,27 +749,35 @@
   }
   function tourOpen(startKey) {
     tourReturn = document.activeElement;
-    try { localStorage.setItem("pg-tour-taken", "1"); } catch (e) {}   // the slide-in card never comes back after this
-    nudgeHide();
+    try { localStorage.setItem("pg-tour-taken", "1"); } catch (e) {}   // the card and the side button never come back after this
+    tourTaken = true; nudgeHide();
     var k = 0; TOUR.forEach(function (t, n) { if (t[0] === startKey) k = n; });
     $("tourBack").hidden = false; document.body.style.overflow = "hidden"; tourShow(k); $("tourNext").focus();
   }
   /* The "Take the quick tour" card (owner, 14 Dec 2026). The tour is NOT offered at the top, so visitors read
      "Why this tool?" first. The card slides up once they are halfway through the write-up: once per visit, never
      after the tour has been taken, and it goes away by itself when the "Start today" buttons come into view. */
-  var nudgeDone = false;
-  try { nudgeDone = localStorage.getItem("pg-tour-taken") === "1" || sessionStorage.getItem("pg-tour-nudged") === "1"; } catch (e) {}
-  function nudgeHide() { $("tourNudge").hidden = true; }
+  /* Second chance (owner, 14 Dec 2026): until the tour is taken, a "Take the quick tour" button sits above
+     "What punters are saying" (right-hand column on wide screens; under each tab's content on phones). On "Why this
+     tool?" it waits until the slide-in card has had its turn, so it does not pull people away from reading. */
+  var tourTaken = false, nudged = false;
+  try { tourTaken = localStorage.getItem("pg-tour-taken") === "1"; nudged = sessionStorage.getItem("pg-tour-nudged") === "1"; } catch (e) {}
+  function sideTour() {
+    var onWhy = !!document.querySelector("#v-why.on");
+    $("tourSide").hidden = tourTaken || (onWhy && (!nudged || !$("tourNudge").hidden));
+  }
+  function nudgeHide() { $("tourNudge").hidden = true; sideTour(); }
   function nudgeCheck() {
     var art = document.querySelector("#v-why.on .why"), cta = document.querySelector("#v-why.on .why-cta");
     if (!art) { nudgeHide(); return; }   // only on "Why this tool?"
     var r = art.getBoundingClientRect(), read = (window.innerHeight - r.top) / r.height;   // share of the write-up scrolled past
     var ctaSeen = cta && cta.getBoundingClientRect().top < window.innerHeight;
-    if (!nudgeDone && read >= 0.5 && !ctaSeen) {
-      nudgeDone = true; try { sessionStorage.setItem("pg-tour-nudged", "1"); } catch (e) {}
-      $("tourNudge").hidden = false;
-    } else if (ctaSeen) nudgeHide();     // the same button is right there at the end
+    if (!tourTaken && !nudged && read >= 0.5 && !ctaSeen) {
+      nudged = true; try { sessionStorage.setItem("pg-tour-nudged", "1"); } catch (e) {}
+      $("tourNudge").hidden = false; sideTour();
+    } else if (ctaSeen && !$("tourNudge").hidden) nudgeHide();     // the same button is right there at the end
   }
+  sideTour();
   window.addEventListener("scroll", nudgeCheck, { passive: true });
   $("tourNudgeX").addEventListener("click", nudgeHide);
   document.querySelector("nav.tabs").addEventListener("click", function () { setTimeout(nudgeCheck, 0); });

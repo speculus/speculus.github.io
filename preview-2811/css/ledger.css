@@ -185,7 +185,9 @@
   .ledger .layout main { padding-bottom: 60px; }
   @media (min-width: 1180px) {
     .ledger .layout { max-width: 1480px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
-    .ledger .wall { position: sticky; top: 66px; margin-top: 26px; max-height: calc(100vh - 86px); display: flex; flex-direction: column; }
+    /* the side column (tour button + wall) sticks; the wall fills what is left and its list scrolls */
+    .ledger .side { position: sticky; top: 66px; margin-top: 26px; max-height: calc(100vh - 86px); display: flex; flex-direction: column; gap: 14px; }
+    .ledger .wall { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 }
   @media (max-width: 1179px) {
     .ledger .wall { display: none; margin: 0 0 40px; }
@@ -258,7 +260,14 @@
   .ledger nav.tabs .wrap { padding: 0; }
   .ledger .layout { padding: 0 24px; }
   @media (max-width: 600px) { .ledger .layout { padding: 0 16px; } }
-  @media (min-width: 1180px) { .ledger .wall { top: calc(var(--navh, 0px) + var(--tabh, 50px) + 14px); max-height: calc(100vh - var(--navh, 0px) - var(--tabh, 50px) - 30px); } }
+  @media (min-width: 1180px) { .ledger .side { top: calc(var(--navh, 0px) + var(--tabh, 50px) + 14px); max-height: calc(100vh - var(--navh, 0px) - var(--tabh, 50px) - 30px); } }
+  /* "Take the quick tour" button above the wall (second chance) */
+  .ledger .tour-side[hidden] { display: none; }
+  .ledger .tour-side-btn { display: block; width: 100%; text-align: left; cursor: pointer; background: var(--gold); color: #000; border: 3px solid var(--green);
+    padding: 12px 14px; font: 700 19px/1.2 var(--label); letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+  .ledger .tour-side-btn small { display: block; margin-top: 3px; font: 500 15px/1.3 var(--body); letter-spacing: 0; text-transform: none; color: #1d2a23; }
+  .ledger .tour-side-btn:hover { background: #e0bd45; }
+  @media (max-width: 1179px) { .ledger .tour-side { max-width: 780px; margin: 0 auto 24px; } }
   /* site forms are a centred 2-column grid; the tool's forms use their own grid */
   .ledger form.bet { max-width: none; margin: 0; }
   .ledger form .f label { margin-bottom: 5px; }
