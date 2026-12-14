@@ -623,6 +623,7 @@
     if (v === "add" && !editingId) resetForm();
     if (first) window.scrollTo(0, 0); else toContent();
     sideTour();   // the "Take the quick tour" button above the wall depends on the tab
+    resetBar();   // so does the "Made a mistake?" reset strip
   }
   /* Opening a tab (or "Start now" in the tour) scrolls so the tool's tab bar sits just under the site menu, with the
      chosen page right below it. Scrolling to the very top hid it: on phones the masthead and the green header fill the
@@ -668,6 +669,38 @@
     file.text().then(function (t) { var s = JSON.parse(t); if (!s.bets) throw 0; state = s; save(); fillLists(); renderAll(); toast("Backup restored: " + s.bets.length + " bets"); })
       .catch(function () { toast("That file isn’t a Bet Book backup"); });
   });
+  /* ---------- RESET last / all entries (owner, 14 Dec 2026) ----------
+     A prominent strip on Summary, Add a Bet and Your Bets, because newcomers make mistakes. Each asks first in the
+     tool's own pop-up. "Last entry" = the bet or MyBetPlan saved most recently. */
+  var resetDo = null;
+  function lastEntry() { return state.bets.reduce(function (m, b) { return !m || (+b.created || 0) >= (+m.created || 0) ? b : m; }, null); }
+  function resetAsk(title, msg, yes, then) {
+    $("resetTitle").textContent = title; $("resetMsg").innerHTML = msg; $("resetYes").textContent = yes;
+    resetDo = then; $("resetBack").hidden = false; $("resetNo").focus();
+  }
+  function resetClose() { $("resetBack").hidden = true; resetDo = null; }
+  function resetBar() {
+    var v = (document.querySelector("section.view.on") || { id: "" }).id;
+    $("resetBar").hidden = !state.bets.length || ["v-summary", "v-add", "v-bets"].indexOf(v) < 0;
+  }
+  $("resetLast").addEventListener("click", function () {
+    var b = lastEntry(); if (!b) return;
+    resetAsk("Reset last entry?", "Delete your last entry: <b>" + esc(b.horse || "(no horse name)") + "</b>, " + esc(b.centre) + " R" + esc(b.race) + ", " + fmtDate(b.date) +
+      (b.result === "plan" ? " (MyBetPlan)" : "") + "?", "Yes, delete it", function () {
+      state.bets = state.bets.filter(function (x) { return x !== b; }); save(); fillLists(); renderAll(); toast("Last entry deleted");
+    });
+  });
+  $("resetAll").addEventListener("click", function () {
+    var n = state.bets.length; if (!n) return;
+    resetAsk("Reset ALL entries?", "Delete <b>all " + n + " entr" + (n === 1 ? "y" : "ies") + "</b> on this phone? <b>This cannot be undone.</b>", "Yes, delete all", function () {
+      state.bets = []; save(); fillLists(); renderAll(); toast("All entries deleted");
+    });
+  });
+  $("resetYes").addEventListener("click", function () { var go = resetDo; resetClose(); if (go) go(); });
+  $("resetNo").addEventListener("click", resetClose);
+  $("resetBack").addEventListener("click", function (e) { if (e.target === this) resetClose(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("resetBack").hidden) resetClose(); });
+
   $("wipe").addEventListener("click", function () {
     if (this.textContent !== "Tap again to delete everything") { var me = this; me.textContent = "Tap again to delete everything"; setTimeout(function () { me.textContent = "Delete all bets"; }, 4000); return; }
     state.bets = []; save(); fillLists(); renderAll(); this.textContent = "Delete all bets"; toast("All bets deleted");
@@ -788,6 +821,8 @@
     ["filled", "Step 3: Everything fills in by itself", "The <b>race number, horse number, horse, jockey, trainer and distance</b> are filled in for you, straight from the race card. Nothing to look up."],
     ["amount", "Step 4: Amount and odds, then Save", "Type how much you bet, and the odds. Tap <b>Decimal</b> (like 3.50) or <b>Fraction</b> (like 5/2), whichever you are used to. The box below shows what you get back if it wins. Then tap <b>Save bet</b>."],
     ["result", "Step 5: After the race, enter the result", "Your bet waits under <b>“Waiting for result”</b> on Your Summary. Tap <b>Result</b> and choose Won, Lost, Dead-heat or Withdrawn."],
+    // owner, 14 Dec 2026: newcomers make mistakes, so undoing them is shown in the tour
+    ["reset", "Made a mistake? Reset it", "Everyone makes mistakes at first. On <b>Your Summary</b>, <b>+ Add a Bet</b> and <b>Your Bets</b>, tap <b>“Reset last entry”</b> to delete the bet you saved last, or <b>“Reset all entries”</b> to start afresh. The tool always asks you first."],
     ["plan", "Planning in the morning? Use MyBetPlan", "At the top of <b>“+ Add a Bet”</b>, tap <b>“MyBetPlan”</b>. The odds can be left empty. Plans are <b>not counted</b> anywhere. At the races, tap <b>“I placed it”</b> on Your Summary and fill in the real amount and odds, or tap <b>“Didn’t bet”</b> to remove it."],
     ["order", "Keep your bets in the right order", "Your bankroll moves bet by bet, so the order matters. In <b>All Your Bets</b>, each day’s bets are listed in the order you placed them. Use <b>▲ ▼</b> to move a bet earlier or later in its day."],
     ["summary", "Your Summary: the honest truth", "Your bankroll, profit or loss, strike rate, average winning odds, longest losing run, and a chart of your bankroll after every bet. All worked out for you."],
@@ -800,7 +835,7 @@
     ["help", "Stuck? Tap Help anytime", "The round gold <b>“? Help”</b> button at the bottom right of every page opens this tour <b>at the step you are on</b>. If the tool sees you having trouble, for example with the odds, the Help button <b>lights up</b> to offer help. Now tap <b>Start now</b> and add your first bet."]
   ];
   // 14 Dec 2026: light WebP pictures (~35 KB) framed on the part that matters, so the text is big and they load fast
-  var tourAt = 0, tourReturn = null, TOUR_V = "8";
+  var tourAt = 0, tourReturn = null, TOUR_V = "9";
   function tourPic(k) { return "tour/" + TOUR[k][0] + ".webp?v=" + TOUR_V; }
   function tourShow(i) {
     tourAt = Math.max(0, Math.min(TOUR.length - 1, i));
@@ -956,7 +991,7 @@
     if (window.ResizeObserver && menu) new ResizeObserver(setH).observe(menu);
   })();
 
-  function renderAll() { fixSeq(); renderSummary(); renderBets(); renderAnalysis(); renderWelcome(); }
+  function renderAll() { fixSeq(); renderSummary(); renderBets(); renderAnalysis(); renderWelcome(); resetBar(); }
   fillLists(); renderSettings(); resetForm(); renderAll();
   renderWall();
   show("why", true);   // OWNER'S RULE (12 Dec 2026): always open on "Why this tool?", which explains the concept first

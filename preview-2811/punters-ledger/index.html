@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/preview-2811/css/site.css?v=95">
-<link rel="stylesheet" href="/preview-2811/css/ledger.css?v=95">
+<link rel="stylesheet" href="/preview-2811/css/site.css?v=96">
+<link rel="stylesheet" href="/preview-2811/css/ledger.css?v=96">
 </head>
 <body class="ledger-app ledger-menu">
 <nav class="main stuck" aria-label="Main"><div class="navbar">
@@ -56,6 +56,20 @@
 
 <div class="layout">
 <main>
+  <!-- RESET (owner, 14 Dec 2026): newcomers make mistakes, so undoing them must be prominent. Shown on Summary, Add a Bet
+       and Your Bets once there is at least one entry; each asks first, in the tool's own pop-up. -->
+  <div class="reset-bar" id="resetBar" hidden>
+    <span class="rb-q">Made a mistake?</span>
+    <button type="button" class="rb-btn" id="resetLast">&#8630; Reset last entry</button>
+    <button type="button" class="rb-btn rb-all" id="resetAll">&#10005; Reset all entries</button>
+  </div>
+  <div class="reset-back" id="resetBack" hidden>
+    <div class="reset-box" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+      <h2 id="resetTitle">Are you sure?</h2>
+      <p id="resetMsg"></p>
+      <div class="reset-btns"><button type="button" class="btn danger" id="resetYes">Yes, delete</button><button type="button" class="btn alt" id="resetNo">Cancel</button></div>
+    </div>
+  </div>
 
   <!-- SUMMARY -->
   <section class="view" id="v-why">
@@ -373,8 +387,8 @@
 
 <div class="toast" id="toast"></div>
 </div>
-<script src="cards.js?v=95"></script>
-<script src="/preview-2811/js/ledger.js?v=95"></script>
+<script src="cards.js?v=96"></script>
+<script src="/preview-2811/js/ledger.js?v=96"></script>
 
 <footer id="contact">
   <div class="wrap">
@@ -437,6 +451,6 @@
 </dialog>
 <dialog class="result-dialog"><div class="rd-bar"><span><span class="rd-title">Race result</span> <small style="opacity:.8;text-transform:none">(Source: IndiaRace)</small></span><button type="button" class="rd-close">Close &times;</button></div><iframe title="Race result" src="about:blank"></iframe></dialog>
 <a class="to-top" href="#" aria-label="Back to top">&uarr;<span>Top</span></a>
-<script src="/preview-2811/js/site.js?v=95"></script>
+<script src="/preview-2811/js/site.js?v=96"></script>
 </body>
 </html>
