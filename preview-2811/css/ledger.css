@@ -311,14 +311,6 @@
   .ledger .finder > label { text-transform: none; letter-spacing: 0; }   /* the site's 'form label' rule makes labels capitals */
   .ledger .seg.ofmt { margin-bottom: 6px; } .ledger .seg.ofmt button { padding: 8px 4px; font-size: 15px; } .ledger .seg.ofmt small { font: 400 14px/1 var(--body); opacity: .85; }   /* decimal / fraction odds (12 Dec 2026) */
   .ledger .seg button small { pointer-events: none; }
-  /* ---- the tour as a video ---- */
-  .ledger .tour-vid { margin: 0 0 4px; font-size: 17px; }
-  .ledger .vid-back { position: fixed; inset: 0; z-index: 170; background: rgba(0,0,0,.88); display: flex; align-items: center; justify-content: center; padding: 12px; }
-  .ledger .vid-back[hidden] { display: none; }
-  .ledger .vid-box { position: relative; height: calc(100vh - 24px); max-width: 100%; aspect-ratio: 9 / 16; }
-  .ledger .vid-box video { width: 100%; height: 100%; background: #000; border-radius: 12px; }
-  .ledger .vid-box .tour-x { top: 8px; right: 8px; }
-  @media (max-width: 760px) { .ledger .vid-back { padding: 0; } .ledger .vid-box { height: 100%; width: 100%; aspect-ratio: auto; } .ledger .vid-box video { border-radius: 0; } }
   .ledger .tm { font-size: .42em; vertical-align: super; line-height: 0; margin-left: 2px; font-family: var(--label); font-weight: 600; }   /* (TM) on the tool's name */
   /* ---- Plans and bet order (12 Dec 2026) ---- */
   .ledger .seg.kind button { padding: 13px 8px; font-size: 17px; }

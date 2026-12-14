@@ -76,7 +76,7 @@
   <section class="view" id="v-why">
     <article class="why">
       <h2 class="why-title">Why this tool?</h2>
-      <p class="tour-strip">New to this? <button type="button" class="btn small" data-tour>&#9654; Take the picture tour</button> <button type="button" class="btn small alt" data-video>&#9654; Watch the video (with voice)</button></p>
+      <p class="tour-strip">New to this? <button type="button" class="btn small" data-tour>&#9654; Take the picture tour</button></p>
 
       <h3>Your memory is a poor bookkeeper</h3>
       <p>Ask any punter how his season went, and you’ll usually hear about the 20/1 winner he caught at Pune. You won’t hear about the eleven short-priced favourites he backed that were beaten. That isn’t dishonesty. It’s how the human mind works: we remember the wins and quietly forget the losses.</p>
@@ -336,21 +336,12 @@
       <p class="tour-step" id="tourStep"></p>
       <h2 id="tourTitle"></h2>
       <p id="tourBody"></p>
-      <p class="tour-vid"><button type="button" class="linkbtn" data-video>&#9654; Prefer to listen? Watch this as a video with voice</button></p>
       <div class="tour-dots" id="tourDots"></div>
       <div class="tour-nav">
         <button type="button" class="btn alt" id="tourPrev">&#8249; Back</button>
         <button type="button" class="btn" id="tourNext">Next &#8250;</button>
       </div>
     </div>
-  </div>
-</div>
-
-<!-- The same tour as a narrated video (tour/tour.mp4, made by Builder\make_tour_video.py) -->
-<div class="vid-back" id="vidBack" hidden>
-  <div class="vid-box" role="dialog" aria-modal="true" aria-label="How to use the tool: video">
-    <button type="button" class="tour-x" id="vidClose" aria-label="Close the video">×</button>
-    <video id="tourVideo" controls playsinline preload="none" poster="tour/welcome.jpg"></video>
   </div>
 </div>
 
