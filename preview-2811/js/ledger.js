@@ -834,7 +834,9 @@
   try { tourTaken = localStorage.getItem("pg-tour-taken") === "1"; nudged = sessionStorage.getItem("pg-tour-nudged") === "1"; } catch (e) {}
   function sideTour() {
     var onWhy = !!document.querySelector("#v-why.on");
-    $("tourSide").hidden = tourTaken || (onWhy && (!nudged || !$("tourNudge").hidden));
+    // never on "Why this tool?" (owner, 14 Dec 2026): there the write-up ends with its own white "Take the tour", which
+    // on phones sits right above this button, so both showed at once
+    $("tourSide").hidden = tourTaken || onWhy;
   }
   function nudgeHide() { $("tourNudge").hidden = true; document.body.classList.remove("nudge-on"); sideTour(); }
   function nudgeCheck() {
