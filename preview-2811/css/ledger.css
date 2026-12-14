@@ -17,6 +17,9 @@
   .lt-bar-name { color: #d4af37; font: 700 18px/1.2 'Playfair Display', Georgia, serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lt-bar-name sup { font-size: .55em; }
   @media (max-width: 600px) { .lt-bar-in { padding: 0 14px; min-height: 48px; } .lt-back { font-size: 16px; } .lt-bar-name { font-size: 16px; } }
+  /* the site's menu strip on the Ledger page (trial, 14 Dec 2026): pinned on laptops; on phones it scrolls away, so only
+     the tool's own tabs stay pinned and the tool keeps the screen */
+  @media (max-width: 760px) { body.ledger-menu nav.main { position: relative; top: auto; } }
   .ledger .lt-draft { background: var(--gold); color: #000; text-align: center; font: 600 16px/1.4 var(--label); letter-spacing: .08em; text-transform: uppercase; padding: 8px 12px; }
   .ledger .lt-head { background: var(--green); color: #fff; }
   .ledger .lt-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }

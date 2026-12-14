@@ -602,7 +602,8 @@
     function go() {
       var lay = document.querySelector(".ledger .layout"), menu = document.querySelector("nav.main") || document.querySelector(".lt-bar"), tabs = document.querySelector(".ledger nav.tabs");
       if (!lay) return;
-      var bars = (menu ? menu.offsetHeight : 0) + (tabs ? tabs.offsetHeight : 0);
+      var pinned = menu && /sticky|fixed/.test(getComputedStyle(menu).position);
+      var bars = (pinned ? menu.offsetHeight : 0) + (tabs ? tabs.offsetHeight : 0);
       window.scrollTo(0, Math.max(0, lay.getBoundingClientRect().top + window.scrollY - bars));
     }
     go(); setTimeout(go, 80);   // twice: the site's menu changes height once the page has scrolled
@@ -872,8 +873,9 @@
   /* Keep the tool's tabs just under the site's sticky menu (the menu changes height when the page scrolls) */
   (function () {
     var menu = document.querySelector("nav.main") || document.querySelector(".lt-bar"), tabs = document.querySelector(".ledger nav.tabs");   // .lt-bar: standalone page
-    function setH() {
-      document.documentElement.style.setProperty("--navh", (menu ? menu.offsetHeight : 0) + "px");
+    function setH() {   // the menu counts only while it is pinned (on the Ledger page phones let it scroll away)
+      var pinned = menu && /sticky|fixed/.test(getComputedStyle(menu).position);
+      document.documentElement.style.setProperty("--navh", (pinned ? menu.offsetHeight : 0) + "px");
       if (tabs) document.documentElement.style.setProperty("--tabh", tabs.offsetHeight + "px");
     }
     setH(); window.addEventListener("resize", setH);

@@ -235,6 +235,12 @@ nav.main ul a { white-space: nowrap; }
   nav.main ul a { padding-left: 13px; padding-right: 13px; font-size: 15px; letter-spacing: .1em; }
   nav.main a.nav-brand { font-size: 19px; padding-right: 10px; }
 }
+/* 14 Dec 2026: with the Ledger added (7 items), the name + photo beside the menu left no room on screens over 1240px
+   (Race Day and Contact were cut off). While the name + photo show, the menu uses the tighter sizes that fit. */
+@media (min-width: 1041px) {
+  nav.main.stuck ul a { padding-left: 13px; padding-right: 13px; font-size: 15px; letter-spacing: .1em; }
+  nav.main.stuck a.nav-brand { font-size: 19px; padding-right: 10px; }
+}
 @media (max-width: 1040px) {
   nav.main ul a { padding-left: 10px; padding-right: 10px; font-size: 14px; letter-spacing: .06em; }
   nav.main a.nav-brand span { display: none; }  /* photo only, so the menu items keep their room */
