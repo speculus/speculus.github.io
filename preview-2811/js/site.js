@@ -70,32 +70,44 @@ if (navBar && navList && navInner) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'nav-arrow ' + side; b.setAttribute('aria-label', label);
     b.innerHTML = dir > 0 ? '&#8250;' : '&#8249;';
-    // 14 Dec 2026: each tap moves by WHOLE items. Right: the first item not fully in view comes in just after the left
-    // arrow. Left: back by one screenful, landing on the start of an item (snap scrolling keeps it there).
+    // 14 Dec 2026: the menu is cut into PAGES that fit this screen (see paginate); a tap goes to the next / previous
+    // page, so "‹" always shows exactly the page seen before and a lone item can never happen.
     b.addEventListener('click', () => {
-      const box = navList.getBoundingClientRect(), MIN = 44, items = [...navList.querySelectorAll('a')].map(a => a.getBoundingClientRect());
-      let delta;
-      if (dir > 0) {
-        const next = items.find(r => r.right > box.right - MIN + 1);
-        delta = next ? next.left - (box.left + MIN) : navList.scrollWidth;
-      } else {
-        const want = box.left + MIN - (box.width - 2 * MIN);   // one screenful back
-        const first = items.find(r => r.left >= want - 1) || items[0];
-        delta = first === items[0] ? -navList.scrollLeft : first.left - (box.left + MIN);
-      }
-      navList.scrollBy({ left: delta, behavior: 'smooth' });
+      const sl = navList.scrollLeft;
+      const to = dir > 0 ? pages.find(p => p > sl + 2) : pages.filter(p => p < sl - 2).pop();
+      navList.scrollTo({ left: to === undefined ? (dir > 0 ? navList.scrollWidth : 0) : to, behavior: 'smooth' });
     });
     navInner.appendChild(b);
   };
   arrow('right', 'Show more menu items', 1);
   arrow('left', 'Show the first menu items', -1);
   const [toRight, toLeft] = [navInner.querySelector('.nav-arrow.right'), navInner.querySelector('.nav-arrow.left')];
-  // widen each arrow so it covers any half-visible menu item (only whole items are seen), but ONLY once the menu has
-  // stopped moving, and never beyond CAP of the bar (14 Dec 2026: widening while sliding hid all but one item)
+  /* PAGES (14 Dec 2026, owner: after "›" "›" "‹" only Audio Clips showed, with green on both sides). The menu is cut
+     into pages that fit THIS screen: page 1 starts at the left edge; each next page starts with the first item that did
+     not fit whole between the arrows, placed just after the left arrow; the last page is the menu's right end. Arrows
+     and finger swipes (snap points sit only on page starts) always stop on a page, so every view is a full page. */
+  let pages = [0];
+  const paginate = () => {
+    const links = [...navList.querySelectorAll('a')], MIN = 44, W = navList.clientWidth, max = navList.scrollWidth - W;
+    const box = navList.getBoundingClientRect(), sl = navList.scrollLeft;
+    const xs = links.map(a => { const r = a.getBoundingClientRect(); return { l: r.left - box.left + sl, r: r.right - box.left + sl }; });
+    const starts = new Set([0]); pages = [0];
+    let view = 0;
+    while (max > 1) {
+      const j = xs.findIndex(x => x.r > view + W - MIN + 1);   // first item not whole before the right arrow
+      if (j < 0) break;
+      const next = Math.min(max, xs[j].l - MIN);
+      if (next <= view + 1) break;
+      starts.add(j); pages.push(next); view = next;
+      if (next >= max) break;
+    }
+    links.forEach((a, i) => { a.style.scrollSnapAlign = max > 1 && starts.has(i) ? 'start' : 'none'; });
+  };
+  // widen each arrow so it covers any half-visible menu item (only whole items are seen), once the menu has stopped
   let settle = 0;
   const widen = () => {
     const more = navBar.classList.contains('more'), less = navBar.classList.contains('less');
-    const box = navList.getBoundingClientRect(), MIN = 44, CAP = box.width * 0.34;
+    const box = navList.getBoundingClientRect(), MIN = 44, CAP = box.width * 0.6;
     const items = [...navList.querySelectorAll('a')].map(a => a.getBoundingClientRect());
     const lw = less ? Math.min(CAP, Math.max(MIN, Math.min(box.width, ...items.filter(r => r.left >= box.left + MIN - 1).map(r => r.left - box.left)))) : MIN;
     toLeft.style.width = lw + 'px';
@@ -122,7 +134,11 @@ if (navBar && navList && navInner) {
     for (const a of navList.querySelectorAll('a')) { const w = a.getBoundingClientRect().width; if (x + w <= W - MIN) { x += w; k++; } else break; }
     if (k) navList.style.setProperty('--nav-xpad', ((W - MIN - x) / k / 2).toFixed(2) + 'px');
   };
-  const refit = () => { fit(); ends(); };
+  const refit = () => { fit(); paginate(); ends(); };
+  // the menu bar changes once the masthead scrolls away ("stuck"): work the pages out again then
+  let wasStuck = navBar.classList.contains('stuck');
+  new MutationObserver(() => { const s = navBar.classList.contains('stuck'); if (s !== wasStuck) { wasStuck = s; refit(); } })
+    .observe(navBar, { attributes: true, attributeFilter: ['class'] });
   navList.addEventListener('scroll', ends, { passive: true });
   window.addEventListener('resize', refit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);   // item widths change once the fonts load

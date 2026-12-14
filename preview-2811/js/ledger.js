@@ -600,7 +600,7 @@
      whole first screen, so it looked as if nothing had happened (owner, 14 Dec 2026). Only the first visit opens at the top. */
   function toContent() {
     function go() {
-      var lay = document.querySelector(".ledger .layout"), menu = document.querySelector("nav.main"), tabs = document.querySelector(".ledger nav.tabs");
+      var lay = document.querySelector(".ledger .layout"), menu = document.querySelector("nav.main") || document.querySelector(".lt-bar"), tabs = document.querySelector(".ledger nav.tabs");
       if (!lay) return;
       var bars = (menu ? menu.offsetHeight : 0) + (tabs ? tabs.offsetHeight : 0);
       window.scrollTo(0, Math.max(0, lay.getBoundingClientRect().top + window.scrollY - bars));
@@ -871,7 +871,7 @@
 
   /* Keep the tool's tabs just under the site's sticky menu (the menu changes height when the page scrolls) */
   (function () {
-    var menu = document.querySelector("nav.main"), tabs = document.querySelector(".ledger nav.tabs");
+    var menu = document.querySelector("nav.main") || document.querySelector(".lt-bar"), tabs = document.querySelector(".ledger nav.tabs");   // .lt-bar: standalone page
     function setH() {
       document.documentElement.style.setProperty("--navh", (menu ? menu.offsetHeight : 0) + "px");
       if (tabs) document.documentElement.style.setProperty("--tabh", tabs.offsetHeight + "px");
