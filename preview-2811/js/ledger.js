@@ -716,7 +716,7 @@
     ["feedback", "Thank us, or suggest an improvement", "Tap the gold <b>“Thank us / Suggest”</b> button at the bottom of the screen. Use any made-up name, or none at all. Only your message is sent; <b>your bets never are</b>."]
   ];
   // 14 Dec 2026: light WebP pictures (~35 KB) framed on the part that matters, so the text is big and they load fast
-  var tourAt = 0, tourReturn = null, TOUR_V = "3";
+  var tourAt = 0, tourReturn = null, TOUR_V = "4";
   function tourPic(k) { return "tour/" + TOUR[k][0] + ".webp?v=" + TOUR_V; }
   function tourShow(i) {
     tourAt = Math.max(0, Math.min(TOUR.length - 1, i));
@@ -724,6 +724,7 @@
     $("tourImg").src = tourPic(tourAt); $("tourImg").alt = t[1];
     $("tourStep").textContent = "Tour · " + (tourAt + 1) + " of " + TOUR.length;
     $("tourTitle").textContent = t[1]; $("tourBody").innerHTML = t[2];
+    document.querySelector(".ledger .tour-text").scrollTop = 0;   // each explanation starts at its top
     $("tourPrev").disabled = tourAt === 0;
     $("tourNext").innerHTML = tourAt === TOUR.length - 1 ? "Start now &#8250;" : "Next &#8250;";
     $("tourDots").innerHTML = TOUR.map(function (x, k) { return "<button type='button' data-k='" + k + "' class='" + (k === tourAt ? "on" : "") + "' aria-label='Picture " + (k + 1) + "'></button>"; }).join("");

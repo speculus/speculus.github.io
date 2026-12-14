@@ -300,13 +300,18 @@
   .ledger .tour-x { position: absolute; top: 6px; right: 8px; z-index: 2; width: 44px; height: 44px; border: 0; background: rgba(255,255,255,.92); border-radius: 50%; font-size: 32px; line-height: 1; cursor: pointer; color: var(--ink); }
   @media (max-width: 760px) {
     .ledger .tour-back { padding: 0; }
-    .ledger .tour-box { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; height: 100%; max-height: none; border-top: 0; }
-    .ledger .tour-pic { padding: 10px; }
-    .ledger .tour-pic img { max-height: 100%; border-radius: 10px; }
-    .ledger .tour-text { padding: 14px 16px 16px; max-height: 46vh; }
-    .ledger .tour-text h2 { font-size: 24px; margin-bottom: 6px; }
+    /* owner, 14 Dec 2026: on phones the picture gets the top 2/3, the explanation the bottom 1/3 (it scrolls if long);
+       Back / Next stay pinned at the bottom of that third */
+    .ledger .tour-box { grid-template-columns: 1fr; grid-template-rows: minmax(0, 2fr) minmax(0, 1fr); height: 100%; max-height: none; border-top: 0; }
+    .ledger .tour-pic { padding: 6px; }
+    .ledger .tour-pic img { max-height: 100%; border-radius: 8px; }
+    .ledger .tour-text { padding: 10px 16px 0; max-height: none; overflow-y: auto; border-top: 4px solid var(--gold); }
+    .ledger .tour-text h2 { font-size: 22px; margin-bottom: 6px; }
     .ledger .tour-text p { font-size: 19px; line-height: 1.5; margin-bottom: 8px; }
-    .ledger .tour-dots { margin: 4px 0 10px; }
+    .ledger .tour-dots { margin: 4px 0 6px; }
+    .ledger .tour-nav { position: sticky; bottom: 0; margin-top: auto; background: #fff; padding: 8px 0 12px; }
+    .ledger .tour-nav::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 26px; background: linear-gradient(rgba(255,255,255,0), #fff); pointer-events: none; }   /* fade: more text above */
+    .ledger .tour-nav .btn { padding: 12px 10px; }
   }
   .ledger .finder > label { text-transform: none; letter-spacing: 0; }   /* the site's 'form label' rule makes labels capitals */
   .ledger .seg.ofmt { margin-bottom: 6px; } .ledger .seg.ofmt button { padding: 8px 4px; font-size: 15px; } .ledger .seg.ofmt small { font: 400 14px/1 var(--body); opacity: .85; }   /* decimal / fraction odds (12 Dec 2026) */
