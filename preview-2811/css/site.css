@@ -241,6 +241,26 @@ nav.main ul a { white-space: nowrap; }
 }
 /* The Punter's Ledger Tool menu item: red FREE badge; phones show just "Ledger" (12 Dec 2026) */
 nav.main ul a .nav-free { display: inline-block; margin-left: 6px; padding: 3px 5px 2px; border-radius: 2px; background: #d10000; color: #ffffff; font-size: 11px; letter-spacing: .08em; vertical-align: 2px; }
+/* The Punter's Ledger: banner at the top of the home page + a small link in every footer (owner, 14 Dec 2026) */
+.ledger-banner { display: flex; align-items: center; gap: 18px; margin: 18px 0 6px; padding: 16px 20px; background: #0b4a2b; color: #fff;
+  border: 3px solid #d4af37; text-decoration: none; box-shadow: 0 6px 18px rgba(0,0,0,.18); position: relative; }
+.ledger-banner:hover { background: #0d5833; }
+.ledger-banner .lb-stamp { flex-shrink: 0; transform: rotate(-4deg); background: #d10000; color: #fff; border: 2px solid #fff; outline: 2px solid #d10000;
+  padding: 7px 12px; font: 700 15px/1.1 var(--label); letter-spacing: .1em; text-transform: uppercase; }
+.ledger-banner .lb-text { flex: 1; min-width: 0; }
+.ledger-banner .lb-text b { display: block; font: 900 26px/1.15 var(--head); color: #fff; }
+.ledger-banner .lb-text span { display: block; margin-top: 4px; font: 400 18px/1.4 var(--body); color: #e8efe9; }
+.ledger-banner .lb-go { flex-shrink: 0; background: #d4af37; color: #000; padding: 12px 18px; font: 700 17px/1 var(--label); letter-spacing: .08em; text-transform: uppercase; }
+@media (max-width: 700px) {
+  .ledger-banner { flex-wrap: wrap; gap: 10px 14px; padding: 14px 14px 16px; }
+  .ledger-banner .lb-text { flex-basis: 100%; }
+  .ledger-banner .lb-text b { font-size: 23px; }
+  .ledger-banner .lb-text span { font-size: 17px; }
+  .ledger-banner .lb-go { flex-basis: 100%; text-align: center; padding: 13px; }
+}
+.foot-ledger { margin: 18px 0 0; text-align: center; font-size: 17px; }
+.foot-ledger a { color: #d4af37; font-weight: 700; }
+.foot-ledger a span { display: inline-block; margin-left: 4px; padding: 2px 6px; background: #d10000; color: #fff; font: 700 12px/1.2 var(--label); letter-spacing: .08em; text-transform: uppercase; vertical-align: 2px; }
 /* Phone menu (owner, 14 Dec 2026): NO gold arrow buttons. Visitors slide the menu with a finger, as they always did on the
    live site. (The 12 Dec arrows widened to hide half-visible items and could leave a single item showing; removed.) */
 .avatar { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; display: grid; place-items: center; background: var(--gold); color: #0b4a2b; font: 700 16px/1 var(--label); letter-spacing: .04em; }
