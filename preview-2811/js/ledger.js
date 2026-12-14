@@ -589,7 +589,30 @@
   }
 
   /* ---------- Tabs ---------- */
+  /* ---------- "Before you start" agreement (owner, 14 Dec 2026) ----------
+     Needed before the tool is USED: any tab other than "Why this tool?", sample bets, adding a bet. Remembered on this
+     device only (version + time). The site gets an anonymous count, nothing about the person (not from the preview). */
+  var AGREE_KEY = "pg-ledger-agree", LEDGER_AGREE_V = "2026-12-14", agreeThen = null;
+  function agreed() { try { var a = JSON.parse(localStorage.getItem(AGREE_KEY)); return !!a && a.v === LEDGER_AGREE_V; } catch (e) { return false; } }
+  function askAgree(then) {
+    agreeThen = then;
+    var d = document.getElementById("lt-disclaimer"); if (d) $("agreeDisc").innerHTML = d.innerHTML;
+    $("agreeForm").reset(); $("agreeBack").hidden = false; document.body.style.overflow = "hidden";
+    $("agreeForm").querySelector("input").focus();
+  }
+  function agreeClose() { $("agreeBack").hidden = true; document.body.style.overflow = ""; }
+  $("agreeForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    try { localStorage.setItem(AGREE_KEY, JSON.stringify({ v: LEDGER_AGREE_V, t: new Date().toISOString() })); } catch (err) {}
+    if (/^(www\.)?prakashgosavi\.com$/i.test(location.hostname) && !document.querySelector('meta[name="pg-preview"]')) {
+      try { navigator.sendBeacon("https://api.prakashgosavi.com/api/hit?e=ledger-agree.yes"); } catch (err) {}   // a count only
+    }
+    agreeClose(); var go = agreeThen; agreeThen = null; if (go) go();
+  });
+  $("agreeLater").addEventListener("click", function () { agreeThen = null; agreeClose(); show("why"); });
+
   function show(v, first) {
+    if (v !== "why" && !agreed()) { askAgree(function () { show(v); }); return; }   // the agreement comes first
     document.querySelectorAll("nav.tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); });
     document.querySelectorAll("section.view").forEach(function (s) { s.classList.toggle("on", s.id === "v-" + v); });
     document.body.className = document.body.className.replace(/\bv-\w+/g, "").trim() + " v-" + v;
@@ -649,6 +672,7 @@
 
   /* ---------- Sample data (design only; invented names) ---------- */
   $("loadDemo").addEventListener("click", function () {
+    if (!agreed()) { askAgree(function () { $("loadDemo").click(); }); return; }   // the agreement comes first
     var horses = ["SILVER ARROW", "MONSOON KING", "DESERT ROSE", "GOLDEN SPUR", "RIVER DANCE", "NIGHT FURY", "STAR GAZER", "BLUE MIST", "ROYAL FLUSH", "IRON WILL", "SEA BREEZE", "MIDNIGHT SUN", "WILD CARD", "QUICK SILVER", "MAGIC TOUCH"];
     var jockeys = ["Jockey A", "Jockey B", "Jockey C", "Jockey D", "Jockey E"], trainers = ["Trainer P", "Trainer Q", "Trainer R", "Trainer S"];
     var odds = ["4/6", "evens", "6/4", "7/4", "2", "5/2", "3", "7/2", "4", "5", "6", "8", "10", "12", "20"];

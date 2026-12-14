@@ -305,6 +305,24 @@
      two "No sign-up" lines; the tagline and the long byline are hidden to save screen */
   @media (max-width: 600px) { .ledger .lt-head .tagline, .ledger .lt-long { display: none; }
     .ledger .who { font: 400 17px/1.45 var(--body); letter-spacing: 0; }   /* plain reading text, not the narrow bold label font */ }
+  /* "Before you start" agreement (owner, 14 Dec 2026) */
+  .ledger .agree-back { position: fixed; inset: 0; z-index: 170; background: rgba(0,0,0,.78); display: flex; align-items: center; justify-content: center; padding: 12px; }
+  .ledger .agree-back[hidden] { display: none; }
+  .ledger .agree-box { background: #fff; width: 100%; max-width: 620px; max-height: calc(100vh - 24px); overflow-y: auto; border-top: 6px solid var(--gold); padding: 22px 24px 18px; }
+  .ledger .agree-kicker { margin: 0 0 4px; font: 600 14px/1.3 var(--label); letter-spacing: .12em; text-transform: uppercase; color: var(--green); }
+  .ledger .agree-box h2 { margin: 0 0 10px; font-size: 30px; }
+  .ledger .agree-intro { margin: 0 0 14px; font-size: 18px; }
+  .ledger .agree-tick { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 12px; padding: 12px 14px; background: var(--paper-2); font-size: 17px; line-height: 1.5; cursor: pointer; text-transform: none; letter-spacing: 0; font-family: var(--body); color: var(--ink); }
+  .ledger .agree-tick input { flex-shrink: 0; width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--green); }
+  .ledger .agree-go { display: block; width: 100%; margin: 6px 0 12px; padding: 15px; font-size: 18px; }
+  .ledger .agree-more { margin: 0 0 10px; font-size: 16px; }
+  .ledger .agree-more summary { cursor: pointer; color: var(--green); font-weight: 700; text-decoration: underline; }
+  .ledger .agree-more div { margin-top: 8px; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
+  .ledger .agree-more div p { margin: 0 0 8px; }
+  .ledger .agree-note { margin: 0 0 8px; font-size: 14px; color: var(--ink-soft); }
+  .ledger .agree-later { background: none; border: 0; padding: 4px 0; color: var(--ink-soft); font: 400 15px/1.3 var(--body); text-decoration: underline; cursor: pointer; }
+  @media (max-width: 600px) { .ledger .agree-back { padding: 0; } .ledger .agree-box { max-height: 100vh; height: 100%; padding: 18px 16px 14px; } .ledger .agree-box h2 { font-size: 26px; } .ledger .agree-tick { font-size: 16px; } }
+  body.ledger-app footer .disclaimer p { margin: 0 0 10px; }
   /* "? Help" button (owner, 14 Dec 2026): round, gold, bottom right just above the site's Top button, on every tab */
   .ledger .help-fab { position: fixed; right: 18px; bottom: 88px; z-index: 61; width: 58px; height: 58px; border-radius: 50%;
     background: var(--gold); color: #000; border: 2px solid #000; box-shadow: 0 6px 16px rgba(0,0,0,.28); cursor: pointer;
