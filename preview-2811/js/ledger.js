@@ -816,11 +816,13 @@
   var TOUR = [
     ["welcome", "Welcome to <span class='tour-brand'>The Punter’s Ledger™</span> Tool", "A free tool to record every bet you make, and see honestly what is making you money and what isn’t. This short tour shows you how to use it. Tap <b>Next</b>."],
     ["samples", "First, just try it", "Not ready to type your own bets yet? Tap the gold button to fill the tool with <b>60 made-up sample bets</b>, and look around. You can delete them any time."],
-    ["date", "Step 1: Tap “+ Add a Bet”, then the Date", "The calendar opens. <b>Only days with real racing in India are highlighted</b>, with the centres under the date (MUM = Mumbai, HYD = Hyderabad, and so on). Tap your race day."],
-    ["find", "Step 2: Type the first 3 letters of the horse or jockey", "In the green box, type the start of the <b>horse’s name</b> or the <b>jockey’s name</b>. That day’s runners appear in a list. Tap the right one."],
-    ["filled", "Step 3: Everything fills in by itself", "The <b>race number, horse number, horse, jockey, trainer and distance</b> are filled in for you, straight from the race card. Nothing to look up."],
-    ["amount", "Step 4: Fill up Amount and odds, then Save", "Type how much you bet, and the odds. Tap <b>Decimal</b> (like 3.50) or <b>Fraction</b> (like 5/2), whichever you are used to. The box below shows what you get back if it wins. Then tap <b>Save bet</b>."],
-    ["result", "Step 5: After the race, enter the result", "Your bet waits under <b>“Waiting for result”</b> on Your Summary. Tap <b>Result</b> and choose Won, Lost, Dead-heat or Withdrawn."],
+    // owner, 14 Dec 2026: the starting capital must be set FIRST; everything is measured against it
+    ["capital", "Step 1: First, set your starting capital", "Go to <b>Settings</b> and type the amount you have set aside for betting, <b>real or imaginary</b>, and the date you start, then tap <b>Save settings</b>. Your bankroll, your return and the chart are all measured against it. If you skip this, the tool assumes <b>Rs 50,000</b>."],
+    ["date", "Step 2: Tap “+ Add a Bet”, then the Date", "The calendar opens. <b>Only days with real racing in India are highlighted</b>, with the centres under the date (MUM = Mumbai, HYD = Hyderabad, and so on). Tap your race day."],
+    ["find", "Step 3: Type the first 3 letters of the horse or jockey", "In the green box, type the start of the <b>horse’s name</b> or the <b>jockey’s name</b>. That day’s runners appear in a list. Tap the right one."],
+    ["filled", "Step 4: Everything fills in by itself", "The <b>race number, horse number, horse, jockey, trainer and distance</b> are filled in for you, straight from the race card. Nothing to look up."],
+    ["amount", "Step 5: Fill up Amount and odds, then Save", "Type how much you bet, and the odds. Tap <b>Decimal</b> (like 3.50) or <b>Fraction</b> (like 5/2), whichever you are used to. The box below shows what you get back if it wins. Then tap <b>Save bet</b>."],
+    ["result", "Step 6: After the race, enter the result", "Your bet waits under <b>“Waiting for result”</b> on Your Summary. Tap <b>Result</b> and choose Won, Lost, Dead-heat or Withdrawn."],
     // owner, 14 Dec 2026: newcomers make mistakes, so undoing them is shown in the tour
     ["reset", "Made a mistake? Reset it", "Everyone makes mistakes at first. On <b>Your Summary</b>, <b>+ Add a Bet</b> and <b>Your Bets</b>, tap <b>“Reset last entry”</b> to delete the bet you saved last, or <b>“Reset all entries”</b> to start afresh. The tool always asks you first."],
     ["plan", "Planning in the morning? Use MyBetPlan", "At the top of <b>“+ Add a Bet”</b>, tap <b>“MyBetPlan”</b>. The odds can be left empty. Plans are <b>not counted</b> anywhere. At the races, tap <b>“I placed it”</b> on Your Summary and fill in the amount and odds, or tap <b>“Didn’t bet”</b> to remove it."],
@@ -835,7 +837,7 @@
     ["help", "Stuck? Tap Help anytime", "The round gold <b>“? Help”</b> button at the bottom right of every page opens this tour <b>at the step you are on</b>. If the tool sees you having trouble, for example with the odds, the Help button <b>lights up</b> to offer help. Now tap <b>Start now</b> and add your first bet."]
   ];
   // 14 Dec 2026: light WebP pictures (~35 KB) framed on the part that matters, so the text is big and they load fast
-  var tourAt = 0, tourReturn = null, TOUR_V = "9";
+  var tourAt = 0, tourReturn = null, TOUR_V = "10";
   function tourPic(k) { return "tour/" + TOUR[k][0] + ".webp?v=" + TOUR_V; }
   function tourShow(i) {
     tourAt = Math.max(0, Math.min(TOUR.length - 1, i));
