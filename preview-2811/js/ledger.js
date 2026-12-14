@@ -136,14 +136,14 @@
     var s = stats(state.bets), bs = bankSeries(), cap = +state.capital || 0;
     var growth = cap ? (bs.bank - cap) / cap * 100 : 0;
     $("tiles").innerHTML =
-      tile("Bank now", rs(bs.bank), "Started with " + rs(cap) + " on " + fmtDate(state.capDate) + (cap ? " · <b class='" + cls(growth) + "'>" + pct(growth) + "</b>" : ""), "big") +
+      tile("Bankroll now", rs(bs.bank), "Started with " + rs(cap) + " on " + fmtDate(state.capDate) + (cap ? " · <b class='" + cls(growth) + "'>" + pct(growth) + "</b>" : ""), "big") +
       tile("Profit / loss", "<span class='" + cls(s.pl) + "'>" + rs(s.pl, true) + "</span>", "after tax") +
       tile("Return on money risked", "<span class='" + cls(s.roi) + "'>" + pct(s.roi) + "</span>", rs(s.staked) + " risked in all") +
       tile("Bets settled", s.settled, s.pending ? s.pending + " waiting for result" : "none waiting") +
       tile("Winners", s.wins, "strike rate " + s.strike.toFixed(1) + "%") +
       tile("Average winning odds", s.wins ? (1 + s.avgWinOdds).toFixed(2) : "–", s.wins ? "decimal · as a fraction " + fmtFrac(s.avgWinOdds) : "") +
       tile("Imaginary tax at " + state.taxRate + "%", rs(s.tax), "on every bet amount") +
-      tile("Worst fall from top", "<span class='" + (bs.dd ? "down" : "") + "'>" + rs(bs.dd) + "</span>", "highest bank " + rs(bs.peak)) +
+      tile("Worst fall from top", "<span class='" + (bs.dd ? "down" : "") + "'>" + rs(bs.dd) + "</span>", "highest bankroll " + rs(bs.peak)) +
       tile("Longest losing run", bs.worstRun + " bets", bs.run ? "current: " + bs.run + " losers in a row" : "last bet was not a loser");
     drawChart(bs.pts, cap);
 
@@ -151,10 +151,10 @@
     var levels = [0, 10, 20, 30, 40], cur = +state.taxRate;
     if (levels.indexOf(cur) < 0) { levels.push(cur); levels.sort(function (a, b) { return a - b; }); }
     var rows = levels.map(function (lv) { return [lv, stats(state.bets, lv)]; });
-    var h = "<table class='t grp'><thead><tr><th>Tax level</th><th class='num opt'>Tax</th><th class='num'>Profit / loss</th><th class='num'>Return</th><th class='num'>Bank now</th></tr></thead><tbody>";
+    var h = "<table class='t grp'><thead><tr><th>Tax level</th><th class='num opt'>Tax</th><th class='num'>Profit / loss</th><th class='num'>Return</th><th class='num'>Bankroll now</th></tr></thead><tbody>";
     rows.forEach(function (r) {
       var st = r[1];
-      h += "<tr class='" + (r[0] === cur ? "cur" : "") + "'><td><b>" + r[0] + "%</b>" + (r[0] === cur ? " ← yours" : "") + "</td><td class='num opt'>" + rs(st.tax) + "</td><td class='num " + cls(st.pl) + "'><b>" + rs(st.pl, true) + "</b></td><td class='num " + cls(st.roi) + "'>" + pct(st.roi) + "</td><td class='num'>" + rs((+state.capital || 0) + st.pl) + "</td></tr>";
+      h += "<tr class='" + (r[0] === cur ? "cur" : "") + "'><td><b>" + r[0] + "%</b>" + (r[0] === cur ? "<small class='yours'>yours</small>" : "") + "</td><td class='num opt'>" + rs(st.tax) + "</td><td class='num " + cls(st.pl) + "'><b>" + rs(st.pl, true) + "</b></td><td class='num " + cls(st.roi) + "'>" + pct(st.roi) + "</td><td class='num'>" + rs((+state.capital || 0) + st.pl) + "</td></tr>";
     });
     $("taxCompare").innerHTML = h + "</tbody></table>";
     // Break-even: profit falls in a straight line as the tax rises
@@ -196,7 +196,7 @@
     var box = $("chart"), svg = box.querySelector("svg"), tip = box.querySelector(".tip");
     var W = box.clientWidth || 800, H = 280, L = 78, R = 16, T = 14, B = 34;
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
-    if (!pts.length) { svg.innerHTML = "<text x='" + W / 2 + "' y='" + H / 2 + "' text-anchor='middle' fill='#3f4a43' font-size='17'>Settle a few bets to see your bank grow here.</text>"; return; }
+    if (!pts.length) { svg.innerHTML = "<text x='" + W / 2 + "' y='" + H / 2 + "' text-anchor='middle' fill='#3f4a43' font-size='17'>Settle a few bets to see your bankroll grow here.</text>"; return; }
     var all = pts.map(function (p) { return p.bank; }).concat([cap]);
     var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * 0.08 || 1000;
     lo -= pad; hi += pad;
@@ -708,7 +708,7 @@
     ["result", "Step 5: After the race, enter the result", "Your bet waits under <b>“Waiting for result”</b> on Your Summary. Tap <b>Result</b> and choose Won, Lost, Dead-heat or Withdrawn."],
     ["plan", "Planning in the morning? Use MyBetPlan", "At the top of <b>“+ Add a Bet”</b>, tap <b>“MyBetPlan”</b>. The odds can be left empty. Plans are <b>not counted</b> anywhere. At the races, tap <b>“I placed it”</b> on Your Summary and fill in the real amount and odds, or tap <b>“Didn’t bet”</b> to remove it."],
     ["order", "Keep your bets in the right order", "Your bankroll moves bet by bet, so the order matters. In <b>All Your Bets</b>, each day’s bets are listed in the order you placed them. Use <b>▲ ▼</b> to move a bet earlier or later in its day."],
-    ["summary", "Your Summary: the honest truth", "Your bank, profit or loss, strike rate, average winning odds, longest losing run, and a chart of your bank after every bet. All worked out for you."],
+    ["summary", "Your Summary: the honest truth", "Your bankroll, profit or loss, strike rate, average winning odds, longest losing run, and a chart of your bankroll after every bet. All worked out for you."],
     ["tax", "Choose an imaginary tax level", "Pick 0%, 10%, 20%, 30%, 40%, or type your own. Every figure changes, and the table tells you <b>the tax level at which your betting stops making money</b>."],
     ["works", "What works for you?", "Your bets grouped by centre, jockey, trainer, odds, month and stake size. See your <b>strengths</b>, and the habits that are <b>costing you money</b>."],
     ["backup", "Save a backup of your bets", "Your bets live <b>only on this phone, in this browser</b>. Now and then, go to <b>Settings</b> and tap <b>Download backup</b>. Your phone saves a small file in its <b>Downloads</b> folder. Keep it safe: email it to yourself, or save it to Google Drive."],
@@ -716,7 +716,7 @@
     ["feedback", "Thank us, or suggest an improvement", "Tap the gold <b>“Thank us / Suggest”</b> button at the bottom of the screen. Use any made-up name, or none at all. Only your message is sent; <b>your bets never are</b>."]
   ];
   // 14 Dec 2026: light WebP pictures (~35 KB) framed on the part that matters, so the text is big and they load fast
-  var tourAt = 0, tourReturn = null, TOUR_V = "2";
+  var tourAt = 0, tourReturn = null, TOUR_V = "3";
   function tourPic(k) { return "tour/" + TOUR[k][0] + ".webp?v=" + TOUR_V; }
   function tourShow(i) {
     tourAt = Math.max(0, Math.min(TOUR.length - 1, i));
