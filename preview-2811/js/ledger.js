@@ -586,14 +586,26 @@
   }
 
   /* ---------- Tabs ---------- */
-  function show(v) {
+  function show(v, first) {
     document.querySelectorAll("nav.tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); });
     document.querySelectorAll("section.view").forEach(function (s) { s.classList.toggle("on", s.id === "v-" + v); });
     document.body.className = document.body.className.replace(/\bv-\w+/g, "").trim() + " v-" + v;
     if (v === "summary") renderSummary();
     if (v === "add" && !editingId) resetForm();
-    window.scrollTo(0, 0);
+    if (first) window.scrollTo(0, 0); else toContent();
     sideTour();   // the "Take the quick tour" button above the wall depends on the tab
+  }
+  /* Opening a tab (or "Start now" in the tour) scrolls so the tool's tab bar sits just under the site menu, with the
+     chosen page right below it. Scrolling to the very top hid it: on phones the masthead and the green header fill the
+     whole first screen, so it looked as if nothing had happened (owner, 14 Dec 2026). Only the first visit opens at the top. */
+  function toContent() {
+    function go() {
+      var lay = document.querySelector(".ledger .layout"), menu = document.querySelector("nav.main"), tabs = document.querySelector(".ledger nav.tabs");
+      if (!lay) return;
+      var bars = (menu ? menu.offsetHeight : 0) + (tabs ? tabs.offsetHeight : 0);
+      window.scrollTo(0, Math.max(0, lay.getBoundingClientRect().top + window.scrollY - bars));
+    }
+    go(); setTimeout(go, 80);   // twice: the site's menu changes height once the page has scrolled
   }
   document.querySelector("nav.tabs").addEventListener("click", function (e) { var t = e.target.closest("button"); if (t) e = { target: t }; if (e.target.dataset.v) { if (e.target.dataset.v === "add") editingId = null; show(e.target.dataset.v); } });
   $("groupBtns").addEventListener("click", function (e) { if (e.target.dataset.g) { curGroup = e.target.dataset.g; this.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b === e.target); }); renderAnalysis(); } });
@@ -869,5 +881,5 @@
   function renderAll() { fixSeq(); renderSummary(); renderBets(); renderAnalysis(); renderWelcome(); }
   fillLists(); renderSettings(); resetForm(); renderAll();
   renderWall();
-  show("why");   // OWNER'S RULE (12 Dec 2026): always open on "Why this tool?", which explains the concept first
+  show("why", true);   // OWNER'S RULE (12 Dec 2026): always open on "Why this tool?", which explains the concept first
 })();
