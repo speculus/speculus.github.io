@@ -369,7 +369,7 @@
       : (b.odds ? "= decimal <b>" + (1 + o).toFixed(2) + "</b> · fraction <b>" + fmtFrac(o) + "</b>"
                : (dec ? "2.50 = Rs 2.50 back for every Re 1, stake included" : "5/2 = Rs 5 profit for every Rs 2 staked"));
     $("oddsHint").style.color = b.odds && isNaN(o) ? "var(--lose-fg)" : "";
-    if (b.result === "plan" && (!b.stake || isNaN(o))) { p.innerHTML = "This goes into <b>MyBetPlan</b> only. When you place the bet, tap <b>“I placed it”</b> on Your Summary and fill in the real amount and odds."; return; }
+    if (b.result === "plan" && (!b.stake || isNaN(o))) { p.innerHTML = "This goes into <b>MyBetPlan</b> only. When you place the bet, tap <b>“I placed it”</b> on Your Summary and fill in the amount and odds."; return; }
     if (!b.stake || isNaN(o)) { p.innerHTML = "Fill in the amount and the odds to see what this bet pays."; return; }
     var w = calc(Object.assign({}, b, { result: "won" })), l = calc(Object.assign({}, b, { result: "lost" }));
     p.innerHTML = "You pay <b>" + rs(w.outlay) + "</b>" + (taxOn() && +state.taxRate ? " (stake " + rs(b.stake) + " + " + state.taxRate + "% tax " + rs(b.stake * state.taxRate / 100) + ")" : "") +
@@ -562,7 +562,7 @@
     $("formTitle").textContent = placing ? "Confirm the bet you placed" : focusResult ? "Enter the result" : (b.result === "plan" ? "Change this MyBetPlan" : "Change this bet");
     $("formLabel").textContent = b.horse + " · " + b.centre + " R" + b.race;
     $("cancelEdit").style.display = ""; $("saveAnother").style.display = "none"; applyKind(); updateCardInfo();
-    if (placing) { $("saveBtn").textContent = "Save: I placed this bet"; $("kindHint").innerHTML = "Check the <b>amount</b> and the <b>odds you actually got</b>, then save."; (+b.stake ? $("b-odds") : $("b-stake")).focus(); }
+    if (placing) { $("saveBtn").textContent = "Save: I placed this bet"; $("kindHint").innerHTML = "Check the <b>amount</b> and the <b>odds</b>, then save."; (+b.stake ? $("b-odds") : $("b-stake")).focus(); }
     if (focusResult) $("b-result").focus();
   }
   document.addEventListener("click", function (e) {
@@ -823,7 +823,7 @@
     ["result", "Step 5: After the race, enter the result", "Your bet waits under <b>“Waiting for result”</b> on Your Summary. Tap <b>Result</b> and choose Won, Lost, Dead-heat or Withdrawn."],
     // owner, 14 Dec 2026: newcomers make mistakes, so undoing them is shown in the tour
     ["reset", "Made a mistake? Reset it", "Everyone makes mistakes at first. On <b>Your Summary</b>, <b>+ Add a Bet</b> and <b>Your Bets</b>, tap <b>“Reset last entry”</b> to delete the bet you saved last, or <b>“Reset all entries”</b> to start afresh. The tool always asks you first."],
-    ["plan", "Planning in the morning? Use MyBetPlan", "At the top of <b>“+ Add a Bet”</b>, tap <b>“MyBetPlan”</b>. The odds can be left empty. Plans are <b>not counted</b> anywhere. At the races, tap <b>“I placed it”</b> on Your Summary and fill in the real amount and odds, or tap <b>“Didn’t bet”</b> to remove it."],
+    ["plan", "Planning in the morning? Use MyBetPlan", "At the top of <b>“+ Add a Bet”</b>, tap <b>“MyBetPlan”</b>. The odds can be left empty. Plans are <b>not counted</b> anywhere. At the races, tap <b>“I placed it”</b> on Your Summary and fill in the amount and odds, or tap <b>“Didn’t bet”</b> to remove it."],
     ["order", "Keep your bets in the right order", "Your bankroll moves bet by bet, so the order matters. In <b>All Your Bets</b>, each day’s bets are listed in the order you placed them. Use <b>▲ ▼</b> to move a bet earlier or later in its day."],
     ["summary", "Your Summary: the honest truth", "Your bankroll, profit or loss, strike rate, average winning odds, longest losing run, and a chart of your bankroll after every bet. All worked out for you."],
     ["tax", "Check your bankroll’s performance at different tax levels", "The tool adds <b>no tax</b> as default unless you choose to check at what level of tax you stand a chance to beat this game. On Your Summary, this table shows how your bankroll would have done at <b>0%, 10%, 20%, 30% and 40%</b> tax, and <b>the tax level at which your betting stops making money</b>. To work out every figure at one imaginary level, pick it at the top of Your Summary."],
