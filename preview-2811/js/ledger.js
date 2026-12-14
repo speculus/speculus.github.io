@@ -474,6 +474,7 @@
       else if (matches(r.jockey, q)) { r.jm = 1; byJockey.push(r); }
     });
     suggList = byHorse.concat(byJockey);
+    findEmpty = !suggList.length;   // for the Help button's "can't find your horse" check
     if (!suggList.length) { box.innerHTML = "<div class='head'>Nothing found for “" + esc(q) + "”. Check the date and centre, or type the details below.</div>"; box.classList.add("on"); return; }
     suggHi = 0;
     box.innerHTML = "<div class='head'>" + (byHorse.length ? byHorse.length + " horse" + (byHorse.length > 1 ? "s" : "") : "") + (byHorse.length && byJockey.length ? " · " : "") + (byJockey.length ? byJockey.length + " ride" + (byJockey.length > 1 ? "s" : "") + " for the jockey" : "") + "</div>" +
@@ -530,9 +531,9 @@
     $("cancelEdit").style.display = "none"; $("saveAnother").style.display = ""; applyKind(); updateCardInfo();
   }
   function saveForm(another) {
-    var f = $("betForm"); if (!f.reportValidity()) return;
+    var f = $("betForm"); if (!f.reportValidity()) { struggle("save"); return; }
     var b = formBet(), plan = b.result === "plan";
-    if ((!plan || b.odds) && isNaN(betOdds(b))) { $("b-odds").focus(); toast("Please check the odds"); return; }
+    if ((!plan || b.odds) && isNaN(betOdds(b))) { $("b-odds").focus(); toast("Please check the odds"); struggle("odds"); return; }
     if (editingId) {
       var old = state.bets.find(function (x) { return x.id === editingId; });
       if (old.date !== b.date) b.seq = nextSeq(b.date, old.id);   // moved to another day: goes to the end of that day
@@ -546,6 +547,8 @@
     if (another) { resetForm(true); $("b-hno").focus(); } else { resetForm(); show("summary"); }
   }
   $("betForm").addEventListener("submit", function (e) { e.preventDefault(); saveForm(false); });
+  // the browser itself stops "Save bet" when a required box is empty (no submit happens), so count that tap here
+  $("saveBtn").addEventListener("click", function () { if (!$("betForm").checkValidity()) struggle("save"); });
   $("saveAnother").addEventListener("click", function () { saveForm(true); });
   $("cancelEdit").addEventListener("click", function () { resetForm(); show("bets"); });
 
@@ -765,10 +768,12 @@
     ["works", "What works for you?", "This is the <b>MOST interesting and insightful feature</b> of this ledger: it tells you what you may need to pay attention to if you want to raise your game. Your bets grouped by centre, jockey, trainer, distance, odds, month and stake size. Some punters read sprints well but not staying races, or the other way round. See your <b>strengths</b>, and the habits that are <b>costing you money</b>."],
     ["backup", "Save a backup of your bets", "Your bets live <b>only on this phone, in this browser</b>. Now and then, go to <b>Settings</b> and tap <b>Download backup</b>. Your phone saves a small file in its <b>Downloads</b> folder. Keep it safe: email it to yourself, or save it to Google Drive."],
     ["restore", "New phone? Bring your bets with you", "Open this page on the new phone, go to <b>Settings</b>, tap <b>Restore backup</b> and choose your backup file. All your bets come back, exactly as they were."],
-    ["feedback", "Thank us, or suggest an improvement", "Tap the gold <b>“Thank us / Suggest”</b> button at the bottom of the screen. Use any made-up name, or none at all. Only your message is sent; <b>your bets never are</b>."]
+    ["feedback", "Thank us, or suggest an improvement", "Tap the gold <b>“Thank us / Suggest”</b> button at the bottom of the screen. Use any made-up name, or none at all. Only your message is sent; <b>your bets never are</b>."],
+    // owner, 14 Dec 2026: the Help button MUST be shown as a feature in the tour; last, so it is fresh when they start
+    ["help", "Stuck? Tap Help anytime", "The round gold <b>“? Help”</b> button at the bottom right of every page opens this tour <b>at the step you are on</b>. If the tool sees you having trouble, for example with the odds, the Help button <b>lights up</b> to offer help. Now tap <b>Start now</b> and add your first bet."]
   ];
   // 14 Dec 2026: light WebP pictures (~35 KB) framed on the part that matters, so the text is big and they load fast
-  var tourAt = 0, tourReturn = null, TOUR_V = "7";
+  var tourAt = 0, tourReturn = null, TOUR_V = "8";
   function tourPic(k) { return "tour/" + TOUR[k][0] + ".webp?v=" + TOUR_V; }
   function tourShow(i) {
     tourAt = Math.max(0, Math.min(TOUR.length - 1, i));
@@ -804,7 +809,7 @@
     var onWhy = !!document.querySelector("#v-why.on");
     $("tourSide").hidden = tourTaken || (onWhy && (!nudged || !$("tourNudge").hidden));
   }
-  function nudgeHide() { $("tourNudge").hidden = true; sideTour(); }
+  function nudgeHide() { $("tourNudge").hidden = true; document.body.classList.remove("nudge-on"); sideTour(); }
   function nudgeCheck() {
     var art = document.querySelector("#v-why.on .why"), cta = document.querySelector("#v-why.on .why-cta");
     if (!art) { nudgeHide(); return; }   // only on "Why this tool?"
@@ -812,7 +817,7 @@
     var ctaSeen = cta && cta.getBoundingClientRect().top < window.innerHeight;
     if (!tourTaken && !nudged && read >= 0.5 && !ctaSeen) {
       nudged = true; try { sessionStorage.setItem("pg-tour-nudged", "1"); } catch (e) {}
-      $("tourNudge").hidden = false; sideTour();
+      $("tourNudge").hidden = false; document.body.classList.add("nudge-on"); sideTour();   // nudge-on: Help button steps aside
     } else if (ctaSeen && !$("tourNudge").hidden) nudgeHide();     // the same button is right there at the end
   }
   sideTour();
@@ -820,6 +825,46 @@
   $("tourNudgeX").addEventListener("click", nudgeHide);
   document.querySelector("nav.tabs").addEventListener("click", function () { setTimeout(nudgeCheck, 0); });
   function tourClose() { $("tourBack").hidden = true; document.body.style.overflow = ""; if (tourReturn && tourReturn.focus) tourReturn.focus(); }
+
+  /* ---------- "? Help" (owner, 14 Dec 2026) ----------
+     The button opens the tour AT THE STEP for where the visitor is: on "+ Add a Bet" the box last used, elsewhere the
+     tab's own slide. It also watches for struggling, all inside this browser (nothing is sent anywhere): 2 failed saves,
+     2 unreadable odds or 2 "nothing found" searches make it glow with a short bubble. At most twice a visit; never while
+     typing (only after a save, a finished odds box or a search). */
+  var FIELD_STEP = { "dateBtn": "date", "b-centre": "date", "b-find": "find", "b-race": "filled", "b-hno": "filled", "b-horse": "filled",
+    "b-jockey": "filled", "b-trainer": "filled", "b-dist": "filled", "b-stake": "amount", "b-odds": "amount", "b-taxrate": "amount",
+    "b-type": "amount", "b-ofmt": "amount", "b-result": "result", "b-notes": "amount", "saveBtn": "amount" };
+  var TAB_STEP = { why: "welcome", summary: "summary", bets: "order", analysis: "works", settings: "backup" };
+  var lastStep = "date", glowStep = null, glows = 0, glowTimer = 0, trouble = { save: 0, odds: 0, find: 0 };
+  $("betForm").addEventListener("focusin", function (e) {
+    var el = e.target.closest("[id]"); while (el && !FIELD_STEP[el.id] && el !== this) el = el.parentElement.closest("[id]");
+    if (el && FIELD_STEP[el.id]) lastStep = FIELD_STEP[el.id];
+  });
+  function helpStep() {
+    if (glowStep) return glowStep;
+    var v = (document.querySelector("section.view.on") || { id: "v-why" }).id.slice(2);
+    if (v === "add") return segVal("b-kind") === "plan" && lastStep === "date" ? "plan" : lastStep;
+    return TAB_STEP[v] || "welcome";
+  }
+  function helpCalm() { glowStep = null; clearTimeout(glowTimer); $("helpFab").classList.remove("glow"); $("helpBubble").hidden = true; }
+  function helpOpen() { var k = helpStep(); helpCalm(); tourOpen(k); }
+  $("helpFab").addEventListener("click", helpOpen);
+  $("helpBubble").addEventListener("click", helpOpen);
+  var TROUBLE = { save: ["Something missing? Tap Help to see how to add a bet", "date"],
+                  odds: ["Stuck with the odds? Tap Help", "amount"],
+                  find: ["Can’t find your horse? Tap Help", "find"] };
+  function struggle(kind) {
+    trouble[kind]++;
+    if (trouble[kind] < 2 || glows >= 2 || glowStep) return;
+    trouble[kind] = 0; glows++; glowStep = TROUBLE[kind][1];
+    $("helpBubble").textContent = TROUBLE[kind][0]; $("helpBubble").hidden = false; $("helpFab").classList.add("glow");
+    clearTimeout(glowTimer); glowTimer = setTimeout(helpCalm, 25000);   // goes quiet by itself after 25 seconds
+  }
+  // unreadable odds, counted once the odds box is finished with (not on every key)
+  $("b-odds").addEventListener("change", function () { if (this.value.trim() && isNaN(parseOdds(this.value, segVal("b-ofmt")))) struggle("odds"); });
+  // "nothing found" in the horse / jockey search, counted when the visitor leaves the box or tries again
+  var findEmpty = false;
+  $("b-find").addEventListener("blur", function () { if (findEmpty && this.value.trim().length >= 3) struggle("find"); findEmpty = false; });
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-tour]"); if (b) tourOpen(b.dataset.tour); });
   $("tourClose").addEventListener("click", tourClose);
   $("tourPrev").addEventListener("click", function () { tourShow(tourAt - 1); });
