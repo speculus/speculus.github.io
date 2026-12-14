@@ -190,9 +190,9 @@
     .ledger .wall { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 }
   @media (max-width: 1179px) {
-    .ledger .wall { display: none; margin: 0 0 40px; }
-    body.v-why .ledger .wall { display: block; max-width: 780px; margin: 0 auto 50px; }
-    .ledger .wall-list { max-height: 460px; }
+    /* owner, 14 Dec 2026: on phones too the wall is under EVERY tab, as a short box (2-3 messages) that scrolls itself */
+    .ledger .wall { display: block; max-width: 780px; margin: 0 auto 50px; }
+    .ledger .wall-list { max-height: 330px; }
 }
   .ledger .wall { border: 2px solid var(--ink); background: var(--paper-2); }
   .ledger .wall-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--hair); background: #fff; }

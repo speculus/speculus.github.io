@@ -713,6 +713,29 @@
   }
   setInterval(renderWall, 30000);   // keeps "2 minutes ago" fresh (and, once live, brings in new messages)
 
+  /* The wall scrolls itself (owner, 14 Dec 2026): a short box (2-3 messages on phones) whose messages drift slowly up when
+     there are more than fit; at the end it pauses, goes back to the newest and starts again. A touch, a mouse over it or
+     a scroll by hand pauses it; it carries on a few seconds later. Off for people who ask their phone for less motion. */
+  (function () {
+    var ol = $("wallList"), holdUntil = Date.now() + 4000, pos = 0, resetting = false;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    function hold(ms) { holdUntil = Math.max(holdUntil, Date.now() + ms); }
+    ["touchstart", "mouseenter", "wheel", "focusin"].forEach(function (ev) { ol.addEventListener(ev, function () { hold(5000); pos = ol.scrollTop; }, { passive: true }); });
+    ol.addEventListener("mouseleave", function () { hold(1500); });
+    ol.addEventListener("touchend", function () { hold(4000); pos = ol.scrollTop; }, { passive: true });
+    setInterval(function () {
+      var max = ol.scrollHeight - ol.clientHeight;
+      if (resetting || max <= 2 || !ol.offsetParent || Date.now() < holdUntil) return;   // nothing to scroll, hidden, or paused
+      if (Math.abs(ol.scrollTop - pos) > 3) pos = ol.scrollTop;            // the list was redrawn or moved by hand
+      if (pos >= max - 1) {                                                // at the end: pause, back to the newest, pause
+        resetting = true;
+        setTimeout(function () { ol.scrollTo({ top: 0, behavior: "smooth" }); pos = 0; hold(3500); resetting = false; }, 2500);
+        return;
+      }
+      pos = Math.min(max, pos + 0.6); ol.scrollTop = pos;                   // about 36 pixels a second
+    }, 16);
+  })();
+
   /* ---------- "Take a tour": picture-by-picture guide. Pictures are made by Builder\make_tour.py ---------- */
   var TOUR = [
     ["welcome", "Welcome to <span class='tour-brand'>The Punter’s Ledger™</span> Tool", "A free tool to record every bet you make, and see honestly what is making you money and what isn’t. This short tour shows you how to use it. Tap <b>Next</b>."],
