@@ -8,9 +8,12 @@
 
   function load() {
     try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.bets) return s; } catch (e) {}
-    return { capital: 50000, capDate: today(), taxRate: 10, bets: [] };
+    return { capital: 50000, capDate: today(), taxRate: null, bets: [] };
   }
-  if (state.taxRate == null) state.taxRate = 10;
+  /* Tax (owner, 14 Dec 2026): NO tax level by default. The real tax is far higher than any level we could suggest, so we
+     must not pre-fill one; figures are shown with no tax until the punter picks an imaginary level (null = none chosen). */
+  if (state.taxRate === undefined || state.taxRate === "") state.taxRate = null;
+  function taxOn() { return state.taxRate !== null && state.taxRate !== undefined && state.taxRate !== ""; }
   function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
   function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
   function $(id) { return document.getElementById(id); }
@@ -137,19 +140,20 @@
     var growth = cap ? (bs.bank - cap) / cap * 100 : 0;
     $("tiles").innerHTML =
       tile("Bankroll now", rs(bs.bank), "Started with " + rs(cap) + " on " + fmtDate(state.capDate) + (cap ? " · <b class='" + cls(growth) + "'>" + pct(growth) + "</b>" : ""), "big") +
-      tile("Profit / loss", "<span class='" + cls(s.pl) + "'>" + rs(s.pl, true) + "</span>", "after tax") +
+      tile("Profit / loss", "<span class='" + cls(s.pl) + "'>" + rs(s.pl, true) + "</span>", taxOn() ? "after tax" : "no tax added") +
       tile("Return on money risked", "<span class='" + cls(s.roi) + "'>" + pct(s.roi) + "</span>", rs(s.staked) + " risked in all") +
       tile("Bets settled", s.settled, s.pending ? s.pending + " waiting for result" : "none waiting") +
       tile("Winners", s.wins, "strike rate " + s.strike.toFixed(1) + "%") +
       tile("Average winning odds", s.wins ? (1 + s.avgWinOdds).toFixed(2) : "–", s.wins ? "decimal · as a fraction " + fmtFrac(s.avgWinOdds) : "") +
-      tile("Imaginary tax at " + state.taxRate + "%", rs(s.tax), "on every bet amount") +
+      (taxOn() ? tile("Imaginary tax at " + state.taxRate + "%", rs(s.tax), "on every bet amount")
+               : tile("Imaginary tax", "None", "pick a level at the top of this page to try one")) +
       tile("Worst fall from top", "<span class='" + (bs.dd ? "down" : "") + "'>" + rs(bs.dd) + "</span>", "highest bankroll " + rs(bs.peak)) +
       tile("Longest losing run", bs.worstRun + " bets", bs.run ? "current: " + bs.run + " losers in a row" : "last bet was not a loser");
     drawChart(bs.pts, cap);
 
     renderTaxBar();
-    var levels = [0, 10, 20, 30, 40], cur = +state.taxRate;
-    if (levels.indexOf(cur) < 0) { levels.push(cur); levels.sort(function (a, b) { return a - b; }); }
+    var levels = [0, 10, 20, 30, 40], cur = taxOn() ? +state.taxRate : null;
+    if (cur !== null && levels.indexOf(cur) < 0) { levels.push(cur); levels.sort(function (a, b) { return a - b; }); }
     var rows = levels.map(function (lv) { return [lv, stats(state.bets, lv)]; });
     var h = "<table class='t grp'><thead><tr><th>Tax level</th><th class='num opt'>Tax</th><th class='num'>Profit / loss</th><th class='num'>Return</th><th class='num'>Bankroll now</th></tr></thead><tbody>";
     rows.forEach(function (r) {
@@ -166,9 +170,10 @@
     var be = $("breakEven");
     if (!rows[0][1].settled) { be.style.display = "none"; }
     else if (p0 <= 0) { be.style.display = ""; be.className = "verdict bad"; be.innerHTML = "These bets <b>lose money even with no tax at all</b>. The bets themselves need to improve first."; }
-    else { var bt = base ? p0 / base * 100 : Infinity; be.style.display = ""; be.className = "verdict" + (bt <= cur ? " bad" : "");
+    else { var bt = base ? p0 / base * 100 : Infinity; be.style.display = ""; be.className = "verdict" + (cur !== null && bt <= cur ? " bad" : "");
       be.innerHTML = bt === Infinity || bt >= 100 ? "These bets stay in profit at any tax level." :
-        "These bets stay in profit as long as the tax is <b>below " + bt.toFixed(1) + "%</b>. " + (bt > cur ? "Your level of " + cur + "% is inside that." : "At your level of " + cur + "% they lose money."); }
+        "These bets stay in profit as long as the tax is <b>below " + bt.toFixed(1) + "%</b>." +
+        (cur === null ? "" : bt > cur ? " Your level of " + cur + "% is inside that." : " At your level of " + cur + "% they lose money."); }
 
     var pend = sorted(state.bets.filter(function (b) { return b.result === "pending"; }));
     $("pendingList").innerHTML = pend.length ? betsTableHtml(pend, true) : "<p class='empty'>No bets waiting.</p>";
@@ -177,18 +182,20 @@
     $("plansList").innerHTML = plans.length ? betsTableHtml(plans, true) : "";
   }
   function renderTaxBar() {
-    var cur = String(+state.taxRate), preset = false;
+    var cur = taxOn() ? String(+state.taxRate) : "", preset = !taxOn();
     $("taxSeg").querySelectorAll("button").forEach(function (b) { var on = b.dataset.val === cur; if (on) preset = true; b.classList.toggle("on", on); });
     $("taxOther").value = preset ? "" : cur; $("taxOther").classList.toggle("on", !preset);
     $("b-taxrate").value = cur;
   }
-  function setTaxRate(v) {
-    v = Math.max(0, Math.min(100, +v || 0)); if (v === +state.taxRate) return;
+  function setTaxRate(v) {   // v = null (or "") means no tax level
+    if (v === null || v === "") { if (!taxOn()) return; state.taxRate = null; save(); renderAll(); updatePreview(); toast("No tax level"); return; }
+    v = Math.max(0, Math.min(100, +v || 0)); if (taxOn() && v === +state.taxRate) return;
     state.taxRate = v; save(); renderAll(); updatePreview(); toast("Tax level now " + v + "%");
   }
-  $("taxSeg").addEventListener("click", function (e) { if (e.target.dataset.val) setTaxRate(e.target.dataset.val); });
-  $("taxOther").addEventListener("change", function () { if (this.value !== "") setTaxRate(this.value); });
-  $("b-taxrate").addEventListener("change", function () { if (this.value !== "") setTaxRate(this.value); });
+  // tapping the level that is already chosen switches the tax off again
+  $("taxSeg").addEventListener("click", function (e) { var v = e.target.dataset.val; if (v) setTaxRate(taxOn() && v === String(+state.taxRate) ? null : v); });
+  $("taxOther").addEventListener("change", function () { setTaxRate(this.value); });
+  $("b-taxrate").addEventListener("change", function () { setTaxRate(this.value); });
   function tile(k, v, s, extra) { return "<div class='tile " + (extra || "") + "'><div class='k'>" + k + "</div><div class='v'>" + v + "</div><div class='s'>" + (s || "") + "</div></div>"; }
 
   /* ---------- Chart: one series, bank after each settled bet ---------- */
@@ -254,7 +261,7 @@
           "<button class='mv' data-up='" + b.id + "' aria-label='Move earlier'" + (pos === 1 ? " disabled" : "") + ">&#9650;</button>" +
           "<button class='mv' data-down='" + b.id + "' aria-label='Move later'" + (pos === dayCount[b.date] ? " disabled" : "") + ">&#9660;</button></td>" : "") +
         "<td data-k='Date'>" + fmtDate(b.date) + "</td>" +
-        "<td data-k='Race'>" + esc(b.centre) + " · R" + esc(b.race) + "</td>" +
+        "<td data-k='Race'>" + esc(b.centre) + " · R" + esc(b.race) + (b.dist ? " · " + esc(b.dist) + " m" : "") + "</td>" +
         "<td class='horse'><b>" + (b.hno ? "(" + esc(b.hno) + ") " : "") + esc(b.horse) + "</b>" + (b.type === "Place" ? " <span class='pill wd'>Place</span>" : "") + (b.notes && !compact ? "<br><span class='note'>" + esc(b.notes) + "</span>" : "") + "</td>" +
         "<td data-k='Jockey / Trainer'>" + esc(b.jockey || "–") + " / " + esc(b.trainer || "–") + "</td>" +
         "<td class='num' data-k='Risked'>" + (+b.stake ? rs(b.stake) : "–") + "</td>" +
@@ -292,6 +299,7 @@
       case "centre": return b.centre;
       case "jockey": return b.jockey || "(not entered)";
       case "trainer": return b.trainer || "(not entered)";
+      case "dist": return b.dist ? ("0000" + b.dist).slice(-5) : "~";   // sorts shortest trip first; "~" (not entered) last
       case "odds": return oddsBand(betOdds(b));
       case "type": return b.type;
       case "month": return b.date.slice(0, 7);
@@ -311,15 +319,17 @@
     var groups = {};
     state.bets.forEach(function (b) { var k = keyOf(b, curGroup); (groups[k] = groups[k] || []).push(b); });
     var rows = Object.keys(groups).map(function (k) { return [k, stats(groups[k])]; }).filter(function (r) { return r[1].settled > 0; });
-    if (curGroup === "odds" || curGroup === "stake" || curGroup === "month") rows.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+    var inOrder = ["odds", "stake", "month", "dist"].indexOf(curGroup) >= 0;
+    if (inOrder) rows.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
     else rows.sort(function (a, b) { return b[1].pl - a[1].pl; });
     rows = rows.map(function (r) {
       var name = r[0].replace(/^[a-f]: /, "");
       if (curGroup === "month") name = new Date(r[0] + "-01T00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+      if (curGroup === "dist") name = r[0] === "~" ? "(not entered)" : (+r[0]) + " m";
       return [name, r[1]];
     });
     var head = $("groupBtns").querySelector(".on").textContent;
-    $("groupTable").innerHTML = rows.length ? groupTableHtml(rows, head) + "<p class='note' style='margin-top:10px'>Best groups at the top" + (curGroup === "odds" || curGroup === "stake" || curGroup === "month" ? " (this one is in order instead)" : "") + ". Fewer than 20 bets in a group can be just luck.</p>" : "<p class='empty'>No settled bets yet.</p>";
+    $("groupTable").innerHTML = rows.length ? groupTableHtml(rows, head) + "<p class='note' style='margin-top:10px'>Best groups at the top" + (inOrder ? " (this one is in order instead)" : "") + ". Fewer than 20 bets in a group can be just luck.</p>" : "<p class='empty'>No settled bets yet.</p>";
   }
 
   /* ---------- Form ---------- */
@@ -338,7 +348,7 @@
   function formBet() {
     var plan = segVal("b-kind") === "plan";
     return { date: $("b-date").value, centre: $("b-centre").value, race: +$("b-race").value, hno: $("b-hno").value ? +$("b-hno").value : "", horse: $("b-horse").value.trim().toUpperCase(),
-      jockey: $("b-jockey").value.trim(), trainer: $("b-trainer").value.trim(), type: segVal("b-type"), stake: +$("b-stake").value, odds: $("b-odds").value.trim(),
+      jockey: $("b-jockey").value.trim(), trainer: $("b-trainer").value.trim(), dist: $("b-dist").value ? +$("b-dist").value : "", type: segVal("b-type"), stake: +$("b-stake").value, odds: $("b-odds").value.trim(),
       oddsFmt: segVal("b-ofmt"), result: plan ? "plan" : $("b-result").value, notes: $("b-notes").value.trim() };
   }
   /* Placed bet or just a plan (owner, 12 Dec 2026: punters plan in the morning, then confirm what they actually bet) */
@@ -362,7 +372,7 @@
     if (b.result === "plan" && (!b.stake || isNaN(o))) { p.innerHTML = "This goes into <b>MyBetPlan</b> only. When you place the bet, tap <b>“I placed it”</b> on Your Summary and fill in the real amount and odds."; return; }
     if (!b.stake || isNaN(o)) { p.innerHTML = "Fill in the amount and the odds to see what this bet pays."; return; }
     var w = calc(Object.assign({}, b, { result: "won" })), l = calc(Object.assign({}, b, { result: "lost" }));
-    p.innerHTML = "You pay <b>" + rs(w.outlay) + "</b>" + (+state.taxRate ? " (stake " + rs(b.stake) + " + " + state.taxRate + "% tax " + rs(b.stake * state.taxRate / 100) + ")" : "") +
+    p.innerHTML = "You pay <b>" + rs(w.outlay) + "</b>" + (taxOn() && +state.taxRate ? " (stake " + rs(b.stake) + " + " + state.taxRate + "% tax " + rs(b.stake * state.taxRate / 100) + ")" : "") +
       ". If it wins you get back <b>" + rs(w.ret) + "</b>, a profit of <b class='up'>" + rs(w.pl, true) + "</b>. If it loses: <b class='down'>" + rs(l.pl, true) + "</b>.";
   }
   ["b-stake", "b-odds", "b-result"].forEach(function (id) { $(id).addEventListener("input", updatePreview); });
@@ -419,7 +429,8 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("cal").classList.remove("on"); });
 
   /* ---------- Race cards: search the whole day's card by horse or jockey ---------- */
-  var CARDS = window.PG_CARDS || {};
+  var CARDS = window.PG_CARDS || {}, DIST = window.PG_DIST || {};
+  function cardDist(race) { var d = DIST[$("b-date").value], c = d && d[$("b-centre").value]; return c && c[String(race)] || ""; }
   function curCard() { var d = CARDS[$("b-date").value]; return d && d[$("b-centre").value] || null; }
   function curRunners() { var c = curCard(); return c && c[String($("b-race").value)] || null; }
   function dayRunners() {
@@ -475,6 +486,7 @@
   function pickRunner(r) {
     $("b-race").value = r.race; $("b-hno").value = r.no;
     $("b-horse").value = r.horse; $("b-jockey").value = r.jockey || ""; $("b-trainer").value = r.trainer || "";
+    $("b-dist").value = cardDist(r.race);
     $("b-find").value = ""; $("sugg").classList.remove("on");
     updateCardInfo("Race " + r.race + " · No " + r.no + " " + esc(r.horse) + " · " + esc(r.jockey || "–") + " · " + esc(r.trainer || "–"));
     $("b-stake").focus();
@@ -496,17 +508,18 @@
   $("sugg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) pickRunner(suggList[+b.dataset.i]); });
   $("b-find").addEventListener("blur", function () { setTimeout(function () { $("sugg").classList.remove("on"); }, 150); });
   ["b-race", "b-hno"].forEach(function (id) { $(id).addEventListener("input", function () {   // race + number typed by hand also fills the rest
+    if (id === "b-race" && cardDist($("b-race").value)) $("b-dist").value = cardDist($("b-race").value);
     var rr = curRunners(), n = +$("b-hno").value; if (!rr || !n) return;
     var r = rr.find(function (x) { return x[0] === n; });
     if (r) { $("b-horse").value = r[1]; $("b-jockey").value = r[2]; $("b-trainer").value = r[3]; }
   }); });
 
   function resetForm(keepRace) {
-    var keep = keepRace ? { date: $("b-date").value, centre: $("b-centre").value, race: $("b-race").value, kind: segVal("b-kind") } : null;
-    $("betForm").reset(); setSeg("b-type", "Win"); $("b-taxrate").value = state.taxRate;
+    var keep = keepRace ? { date: $("b-date").value, centre: $("b-centre").value, race: $("b-race").value, dist: $("b-dist").value, kind: segVal("b-kind") } : null;
+    $("betForm").reset(); setSeg("b-type", "Win"); $("b-taxrate").value = taxOn() ? state.taxRate : "";
     setSeg("b-ofmt", state.oddsFmt || "dec"); oddsPlaceholder();   // decimal unless the punter chose fractions before
     setDate(keep ? keep.date : defaultDay());
-    if (keep) { $("b-centre").value = keep.centre; $("b-race").value = keep.race; }
+    if (keep) { $("b-centre").value = keep.centre; $("b-race").value = keep.race; $("b-dist").value = keep.dist; }
     else {
       if (state.bets.length) $("b-centre").value = sorted(state.bets).slice(-1)[0].centre;
       var cs = RACEDAYS[$("b-date").value];   // on a race day, start with a centre that actually raced
@@ -541,8 +554,8 @@
     show("add"); editingId = id;
     setSeg("b-kind", b.result === "plan" && !placing ? "plan" : "placed");
     setDate(b.date); $("b-centre").value = b.centre; $("b-race").value = b.race; $("b-hno").value = b.hno; $("b-horse").value = b.horse;
-    $("b-jockey").value = b.jockey; $("b-trainer").value = b.trainer; setSeg("b-type", b.type); $("b-stake").value = b.stake; $("b-odds").value = b.odds; setSeg("b-ofmt", b.oddsFmt || "frac"); oddsPlaceholder();
-    $("b-taxrate").value = state.taxRate; $("b-result").value = b.result === "plan" ? "pending" : b.result; $("b-notes").value = b.notes;
+    $("b-jockey").value = b.jockey; $("b-trainer").value = b.trainer; $("b-dist").value = b.dist || ""; setSeg("b-type", b.type); $("b-stake").value = b.stake; $("b-odds").value = b.odds; setSeg("b-ofmt", b.oddsFmt || "frac"); oddsPlaceholder();
+    $("b-taxrate").value = taxOn() ? state.taxRate : ""; $("b-result").value = b.result === "plan" ? "pending" : b.result; $("b-notes").value = b.notes;
     $("formTitle").textContent = placing ? "Confirm the bet you placed" : focusResult ? "Enter the result" : (b.result === "plan" ? "Change this MyBetPlan" : "Change this bet");
     $("formLabel").textContent = b.horse + " · " + b.centre + " R" + b.race;
     $("cancelEdit").style.display = ""; $("saveAnother").style.display = "none"; applyKind(); updateCardInfo();
@@ -597,7 +610,7 @@
 
   function download(name, text, type) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; a.click(); }
   $("exportCsv").addEventListener("click", function () {
-    var cols = ["date", "centre", "race", "hno", "horse", "jockey", "trainer", "seq", "type", "stake", "odds", "oddsFmt", "result", "notes"];
+    var cols = ["date", "centre", "race", "dist", "hno", "horse", "jockey", "trainer", "seq", "type", "stake", "odds", "oddsFmt", "result", "notes"];
     var lines = [cols.concat(["tax_level_pct", "tax", "profit_loss"]).join(",")];
     sorted(state.bets).forEach(function (b) { var c = calc(b); lines.push(cols.map(function (k) { return '"' + String(b[k] == null ? "" : b[k]).replace(/"/g, '""') + '"'; }).concat([state.taxRate, Math.round(c.tax), c.settled ? Math.round(c.pl) : ""]).join(",")); });
     download("punters-ledger-" + today() + ".csv", "﻿" + lines.join("\r\n"), "text/csv");
@@ -622,16 +635,18 @@
     var horses = ["SILVER ARROW", "MONSOON KING", "DESERT ROSE", "GOLDEN SPUR", "RIVER DANCE", "NIGHT FURY", "STAR GAZER", "BLUE MIST", "ROYAL FLUSH", "IRON WILL", "SEA BREEZE", "MIDNIGHT SUN", "WILD CARD", "QUICK SILVER", "MAGIC TOUCH"];
     var jockeys = ["Jockey A", "Jockey B", "Jockey C", "Jockey D", "Jockey E"], trainers = ["Trainer P", "Trainer Q", "Trainer R", "Trainer S"];
     var odds = ["4/6", "evens", "6/4", "7/4", "2", "5/2", "3", "7/2", "4", "5", "6", "8", "10", "12", "20"];
-    /* seed 194 + fair odds: a modest +12.8% before tax, so higher tax levels show losses */
-    var seed = 194; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    /* seed 258 + fair odds: a MODEST +3.6% before tax (owner's rule: never show easy money). Since 14 Dec 2026 no tax is
+       added by default, so the old seed 194 (+12.8%) looked too good. Any tax above 3.6% turns these bets into a loss. */
+    var seed = 258; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
     function pick(a) { return a[Math.floor(rnd() * a.length)]; }
     var d = new Date(); d.setDate(d.getDate() - 70); var bets = [];
+    var trips = [1200, 1400, 1000, 1600, 1100, 2000, 1200, 1800, 1400, 2400];   // fixed pattern: keeps the random sequence (and the +12.8%) unchanged
     for (var i = 0; i < 60; i++) {
       if (i % 4 === 0) d.setDate(d.getDate() + 3 + Math.floor(rnd() * 3));
       var o = pick(odds), p = 1 / (1 + parseOdds(o, "frac")), r = rnd();
       var res = r < p ? "won" : "lost"; if (rnd() < 0.04) res = "wd"; if (rnd() < 0.02) res = "dh2"; if (i >= 57) res = "pending";
       var iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-      bets.push({ id: "demo" + i, created: i, date: iso, centre: i < 20 ? "Pune" : "Mumbai", race: 1 + Math.floor(rnd() * 8), hno: 1 + Math.floor(rnd() * 12), horse: pick(horses), jockey: pick(jockeys), trainer: pick(trainers),
+      bets.push({ id: "demo" + i, created: i, date: iso, centre: i < 20 ? "Pune" : "Mumbai", race: 1 + Math.floor(rnd() * 8), hno: 1 + Math.floor(rnd() * 12), horse: pick(horses), jockey: pick(jockeys), trainer: pick(trainers), dist: trips[(i * 7) % trips.length],
         type: rnd() < 0.85 ? "Win" : "Place", stake: pick([500, 1000, 1000, 2000, 2500, 5000]), odds: (1 + parseOdds(o, "frac")).toFixed(2), oddsFmt: "dec", result: res, notes: "" });
     }
     state.bets = bets; state.capital = 50000; state.capDate = bets[0].date; save(); fillLists(); renderAll(); renderSettings(); show("summary"); toast("60 made-up sample bets loaded");
@@ -699,31 +714,32 @@
 
   /* ---------- "Take a tour": picture-by-picture guide. Pictures are made by Builder\make_tour.py ---------- */
   var TOUR = [
-    ["welcome", "Welcome to The Punter’s Ledger™ Tool", "A free tool to record every bet you make, and see honestly what is making you money and what isn’t. This short tour shows you how to use it. Tap <b>Next</b>."],
+    ["welcome", "Welcome to <span class='tour-brand'>The Punter’s Ledger™</span> Tool", "A free tool to record every bet you make, and see honestly what is making you money and what isn’t. This short tour shows you how to use it. Tap <b>Next</b>."],
     ["samples", "First, just try it", "Not ready to type your own bets yet? Tap the gold button to fill the tool with <b>60 made-up sample bets</b>, and look around. You can delete them any time."],
     ["date", "Step 1: Tap “+ Add a Bet”, then the Date", "The calendar opens. <b>Only days with real racing in India are highlighted</b>, with the centres under the date (MUM = Mumbai, HYD = Hyderabad, and so on). Tap your race day."],
     ["find", "Step 2: Type the first 3 letters of the horse or jockey", "In the green box, type the start of the <b>horse’s name</b> or the <b>jockey’s name</b>. That day’s runners appear in a list. Tap the right one."],
-    ["filled", "Step 3: Everything fills in by itself", "The <b>race number, horse number, horse, jockey and trainer</b> are filled in for you, straight from the race card. Nothing to look up."],
+    ["filled", "Step 3: Everything fills in by itself", "The <b>race number, horse number, horse, jockey, trainer and distance</b> are filled in for you, straight from the race card. Nothing to look up."],
     ["amount", "Step 4: Amount and odds, then Save", "Type how much you bet, and the odds. Tap <b>Decimal</b> (like 3.50) or <b>Fraction</b> (like 5/2), whichever you are used to. The box below shows what you get back if it wins. Then tap <b>Save bet</b>."],
     ["result", "Step 5: After the race, enter the result", "Your bet waits under <b>“Waiting for result”</b> on Your Summary. Tap <b>Result</b> and choose Won, Lost, Dead-heat or Withdrawn."],
     ["plan", "Planning in the morning? Use MyBetPlan", "At the top of <b>“+ Add a Bet”</b>, tap <b>“MyBetPlan”</b>. The odds can be left empty. Plans are <b>not counted</b> anywhere. At the races, tap <b>“I placed it”</b> on Your Summary and fill in the real amount and odds, or tap <b>“Didn’t bet”</b> to remove it."],
     ["order", "Keep your bets in the right order", "Your bankroll moves bet by bet, so the order matters. In <b>All Your Bets</b>, each day’s bets are listed in the order you placed them. Use <b>▲ ▼</b> to move a bet earlier or later in its day."],
     ["summary", "Your Summary: the honest truth", "Your bankroll, profit or loss, strike rate, average winning odds, longest losing run, and a chart of your bankroll after every bet. All worked out for you."],
-    ["tax", "Choose an imaginary tax level", "Pick 0%, 10%, 20%, 30%, 40%, or type your own. Every figure changes, and the table tells you <b>the tax level at which your betting stops making money</b>."],
-    ["works", "What works for you?", "Your bets grouped by centre, jockey, trainer, odds, month and stake size. See your <b>strengths</b>, and the habits that are <b>costing you money</b>."],
+    ["tax", "Check your bankroll’s performance at different tax levels", "The tool adds <b>no tax</b> unless you choose to. On Your Summary, this table shows how your bankroll would have done at <b>0%, 10%, 20%, 30% and 40%</b> tax, and <b>the tax level at which your betting stops making money</b>. To work out every figure at one imaginary level, pick it at the top of Your Summary."],
+    ["works", "What works for you?", "Your bets grouped by centre, jockey, trainer, <b>distance</b>, odds, month and stake size. Some punters read sprints well but not staying races, or the other way round. See your <b>strengths</b>, and the habits that are <b>costing you money</b>."],
     ["backup", "Save a backup of your bets", "Your bets live <b>only on this phone, in this browser</b>. Now and then, go to <b>Settings</b> and tap <b>Download backup</b>. Your phone saves a small file in its <b>Downloads</b> folder. Keep it safe: email it to yourself, or save it to Google Drive."],
     ["restore", "New phone? Bring your bets with you", "Open this page on the new phone, go to <b>Settings</b>, tap <b>Restore backup</b> and choose your backup file. All your bets come back, exactly as they were."],
     ["feedback", "Thank us, or suggest an improvement", "Tap the gold <b>“Thank us / Suggest”</b> button at the bottom of the screen. Use any made-up name, or none at all. Only your message is sent; <b>your bets never are</b>."]
   ];
   // 14 Dec 2026: light WebP pictures (~35 KB) framed on the part that matters, so the text is big and they load fast
-  var tourAt = 0, tourReturn = null, TOUR_V = "4";
+  var tourAt = 0, tourReturn = null, TOUR_V = "5";
   function tourPic(k) { return "tour/" + TOUR[k][0] + ".webp?v=" + TOUR_V; }
   function tourShow(i) {
     tourAt = Math.max(0, Math.min(TOUR.length - 1, i));
     var t = TOUR[tourAt];
-    $("tourImg").src = tourPic(tourAt); $("tourImg").alt = t[1];
+    var plain = t[1].replace(/<[^>]+>/g, "");
+    $("tourImg").src = tourPic(tourAt); $("tourImg").alt = plain;
     $("tourStep").textContent = "Tour · " + (tourAt + 1) + " of " + TOUR.length;
-    $("tourTitle").textContent = t[1]; $("tourBody").innerHTML = t[2];
+    $("tourTitle").innerHTML = t[1]; $("tourBody").innerHTML = t[2];   // titles may hold a coloured span (slide 1)
     document.querySelector(".ledger .tour-text").scrollTop = 0;   // each explanation starts at its top
     $("tourPrev").disabled = tourAt === 0;
     $("tourNext").innerHTML = tourAt === TOUR.length - 1 ? "Start now &#8250;" : "Next &#8250;";

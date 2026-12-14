@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/preview-2811/css/site.css?v=69">
-<link rel="stylesheet" href="/preview-2811/css/ledger.css?v=69">
+<link rel="stylesheet" href="/preview-2811/css/site.css?v=70">
+<link rel="stylesheet" href="/preview-2811/css/ledger.css?v=70">
 </head>
 <body>
 <div class="ticker" style="--tk-dur:49s" data-until="2099-12-31T23:59" data-from="2026-12-13T14:40" role="marquee" aria-label="Announcement"><div class="tk-track"><span class="tk-half"><span class="tk-item">Save approx <b>Rs 150,000</b> by opting for <b>ANNUAL</b> subscription for <b>AUDIO clips</b> <i>(valid for one full year, 365 days, from your date of purchase)</i> directly to your Android phone.<span class="tk-sep" aria-hidden="true">|</span><a class="tk-link" href="/preview-2811/#plan-annual">Click this link</a> to book your slot now.</span><span class="tk-item">Save approx <b>Rs 150,000</b> by opting for <b>ANNUAL</b> subscription for <b>AUDIO clips</b> <i>(valid for one full year, 365 days, from your date of purchase)</i> directly to your Android phone.<span class="tk-sep" aria-hidden="true">|</span><a class="tk-link" href="/preview-2811/#plan-annual">Click this link</a> to book your slot now.</span></span><span class="tk-half" aria-hidden="true"><span class="tk-item">Save approx <b>Rs 150,000</b> by opting for <b>ANNUAL</b> subscription for <b>AUDIO clips</b> <i>(valid for one full year, 365 days, from your date of purchase)</i> directly to your Android phone.<span class="tk-sep" aria-hidden="true">|</span><a class="tk-link" href="/preview-2811/#plan-annual">Click this link</a> to book your slot now.</span><span class="tk-item">Save approx <b>Rs 150,000</b> by opting for <b>ANNUAL</b> subscription for <b>AUDIO clips</b> <i>(valid for one full year, 365 days, from your date of purchase)</i> directly to your Android phone.<span class="tk-sep" aria-hidden="true">|</span><a class="tk-link" href="/preview-2811/#plan-annual">Click this link</a> to book your slot now.</span></span></div></div>
@@ -188,15 +188,16 @@
       <div class="f w2"><label for="b-horse">Horse name</label><input id="b-horse" list="dl-horse" required></div>
       <div class="f"><label for="b-jockey">Jockey</label><input id="b-jockey" list="dl-jockey"></div>
       <div class="f"><label for="b-trainer">Trainer</label><input id="b-trainer" list="dl-trainer"></div>
+      <div class="f"><label for="b-dist">Distance (m)</label><input type="number" id="b-dist" min="800" max="4000" step="50" inputmode="numeric" placeholder="e.g. 1200"></div>
 
       <div class="f"><label>Bet type</label><div class="seg" id="b-type"><button type="button" data-val="Win" class="on">Win</button><button type="button" data-val="Place">Place</button></div></div>
       <div class="f"><label for="b-stake">Amount risked (Rs)</label><input type="number" id="b-stake" min="1" step="1" inputmode="numeric" required></div>
       <div class="f odds-f"><label for="b-odds">Odds</label>
         <div class="seg ofmt" id="b-ofmt" role="group" aria-label="How you write the odds"><button type="button" data-val="dec" class="on">Decimal <small>2.50</small></button><button type="button" data-val="frac">Fraction <small>5/2</small></button></div>
         <input id="b-odds" inputmode="decimal" placeholder="e.g. 2.50 or 3.75" required><span class="hint" id="oddsHint"></span></div>
-      <div class="f"><label for="b-taxrate">Your tax level (%)</label><input type="number" id="b-taxrate" min="0" max="100" step="0.5" inputmode="decimal"><span class="hint">imaginary; the same for all your bets</span></div>
+      <div class="f wp"><label for="b-taxrate">Your tax level (%)</label><input type="number" id="b-taxrate" min="0" max="100" step="0.5" inputmode="decimal" placeholder="none"><span class="hint">optional and imaginary; the same for all your bets</span></div>
 
-      <div class="f w2" id="resultF"><label for="b-result">Result</label>
+      <div class="f wp" id="resultF"><label for="b-result">Result</label>
         <select id="b-result">
           <option value="pending">Waiting for result</option>
           <option value="won">Won</option>
@@ -242,6 +243,7 @@
       <button data-g="centre" class="on">Centre</button>
       <button data-g="jockey">Jockey</button>
       <button data-g="trainer">Trainer</button>
+      <button data-g="dist">Distance</button>
       <button data-g="odds">Odds range</button>
       <button data-g="type">Win / Place</button>
       <button data-g="month">Month</button>
@@ -347,8 +349,8 @@
 
 <div class="toast" id="toast"></div>
 </div>
-<script src="cards.js?v=69"></script>
-<script src="/preview-2811/js/ledger.js?v=69"></script>
+<script src="cards.js?v=70"></script>
+<script src="/preview-2811/js/ledger.js?v=70"></script>
 
 <footer id="contact">
   <div class="wrap">
@@ -420,6 +422,6 @@
 </dialog>
 <dialog class="result-dialog"><div class="rd-bar"><span><span class="rd-title">Race result</span> <small style="opacity:.8;text-transform:none">(Source: IndiaRace)</small></span><button type="button" class="rd-close">Close &times;</button></div><iframe title="Race result" src="about:blank"></iframe></dialog>
 <a class="to-top" href="#" aria-label="Back to top">&uarr;<span>Top</span></a>
-<script src="/preview-2811/js/site.js?v=69"></script>
+<script src="/preview-2811/js/site.js?v=70"></script>
 </body>
 </html>
