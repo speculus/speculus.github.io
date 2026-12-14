@@ -357,7 +357,8 @@
     $("resultF").hidden = plan;
     $("b-stake").required = !plan; $("b-odds").required = !plan;   // in the morning the odds may not be known yet
     $("saveBtn").textContent = plan ? "Save to MyBetPlan" : "Save bet";
-    $("saveAnother").textContent = plan ? "Save & plan another in this race" : "Save & add another in this race";
+    $("saveAnother").textContent = plan ? "Save, and add another planned bet" :   // owner's wording, 14 Dec 2026
+ "Save & add another in this race";
     $("kindHint").innerHTML = plan ? "<b>MyBetPlan</b>: a plan is <b>not counted</b> anywhere until you confirm it. Amount and odds can be left empty for now." : "";
     updatePreview();
   }
