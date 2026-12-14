@@ -70,28 +70,47 @@ if (navBar && navList && navInner) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'nav-arrow ' + side; b.setAttribute('aria-label', label);
     b.innerHTML = dir > 0 ? '&#8250;' : '&#8249;';
-    b.addEventListener('click', () => navList.scrollBy({ left: dir * Math.max(140, navList.clientWidth * 0.75), behavior: 'smooth' }));
+    // 14 Dec 2026: each tap moves by WHOLE items. Right: the first item not fully in view comes in just after the left
+    // arrow. Left: back by one screenful, landing on the start of an item (snap scrolling keeps it there).
+    b.addEventListener('click', () => {
+      const box = navList.getBoundingClientRect(), MIN = 44, items = [...navList.querySelectorAll('a')].map(a => a.getBoundingClientRect());
+      let delta;
+      if (dir > 0) {
+        const next = items.find(r => r.right > box.right - MIN + 1);
+        delta = next ? next.left - (box.left + MIN) : navList.scrollWidth;
+      } else {
+        const want = box.left + MIN - (box.width - 2 * MIN);   // one screenful back
+        const first = items.find(r => r.left >= want - 1) || items[0];
+        delta = first === items[0] ? -navList.scrollLeft : first.left - (box.left + MIN);
+      }
+      navList.scrollBy({ left: delta, behavior: 'smooth' });
+    });
     navInner.appendChild(b);
   };
   arrow('right', 'Show more menu items', 1);
   arrow('left', 'Show the first menu items', -1);
   const [toRight, toLeft] = [navInner.querySelector('.nav-arrow.right'), navInner.querySelector('.nav-arrow.left')];
+  // widen each arrow so it covers any half-visible menu item (only whole items are seen), but ONLY once the menu has
+  // stopped moving, and never beyond CAP of the bar (14 Dec 2026: widening while sliding hid all but one item)
+  let settle = 0;
+  const widen = () => {
+    const more = navBar.classList.contains('more'), less = navBar.classList.contains('less');
+    const box = navList.getBoundingClientRect(), MIN = 44, CAP = box.width * 0.34;
+    const items = [...navList.querySelectorAll('a')].map(a => a.getBoundingClientRect());
+    const lw = less ? Math.min(CAP, Math.max(MIN, Math.min(box.width, ...items.filter(r => r.left >= box.left + MIN - 1).map(r => r.left - box.left)))) : MIN;
+    toLeft.style.width = lw + 'px';
+    if (more) {
+      const lastWhole = Math.max(lw, ...items.filter(r => r.left >= box.left + lw - 1 && r.right <= box.right - MIN + 1).map(r => r.right - box.left));
+      toRight.style.width = Math.min(CAP, Math.max(MIN, box.width - lastWhole)) + 'px';
+    }
+  };
   const ends = () => {
     const more = navList.scrollWidth - navList.clientWidth - navList.scrollLeft > 6, less = navList.scrollLeft > 6;
     navBar.classList.toggle('more', more);
     navBar.classList.toggle('less', less);
     navInner.style.setProperty('--navul-h', navList.offsetHeight + 'px');
-    // widen each arrow so it covers any half-visible menu item: only whole items are ever seen
-    const box = navList.getBoundingClientRect(), MIN = 44;
-    const items = [...navList.querySelectorAll('a')].map(a => a.getBoundingClientRect());
-    if (more) {
-      const lastWhole = Math.max(0, ...items.filter(r => r.right <= box.right - MIN + 1).map(r => r.right - box.left));
-      toRight.style.width = Math.max(MIN, box.width - lastWhole) + 'px';
-    }
-    if (less) {
-      const firstWhole = Math.min(box.width, ...items.filter(r => r.left >= box.left + MIN - 1).map(r => r.left - box.left));
-      toLeft.style.width = Math.max(MIN, firstWhole) + 'px';
-    }
+    toRight.style.width = toLeft.style.width = '44px';   // narrow while moving
+    clearTimeout(settle); settle = setTimeout(widen, 160);
   };
   // Phones: spread the items that fit evenly across the bar (owner, 12 Dec 2026: a wide empty green gap before the
   // arrow looked off). Worked out once per screen size, not while sliding, so the menu doesn't jump.

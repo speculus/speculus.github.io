@@ -259,6 +259,13 @@ nav.main .nav-arrow { display: none; position: absolute; bottom: 0; z-index: 2; 
 nav.main .nav-arrow.right { right: 0; justify-content: flex-end; padding-right: 10px; box-shadow: -1px 0 0 rgba(212, 175, 55, .35); }
 nav.main .nav-arrow.left { left: 0; justify-content: flex-start; padding-left: 10px; box-shadow: 1px 0 0 rgba(212, 175, 55, .35); }
 nav.main.more .nav-arrow.right, nav.main.less .nav-arrow.left { display: flex; }
+/* 14 Dec 2026 (owner's screenshot: mid-slide both arrows widened and hid all but one item): the menu now always comes to
+   rest on a WHOLE item ("snap" scrolling), for finger swipes and arrow taps alike; the first whole item sits just after
+   the 44px left arrow. site.js only widens the arrows once the menu has stopped, and never beyond a cap. */
+@media (max-width: 1023px) {
+  nav.main ul { scroll-snap-type: x mandatory; scroll-padding-left: 44px; }
+  nav.main ul a { scroll-snap-align: start; }
+}
 .avatar { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; display: grid; place-items: center; background: var(--gold); color: #0b4a2b; font: 700 16px/1 var(--label); letter-spacing: .04em; }
 
 /* Big masthead: photo + name + "Inventor of..." as one group; the tagline spans
