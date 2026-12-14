@@ -609,7 +609,10 @@
     }
     agreeClose(); var go = agreeThen; agreeThen = null; if (go) go();
   });
-  $("agreeLater").addEventListener("click", function () { agreeThen = null; agreeClose(); show("why"); });
+  function agreeNotNow() { agreeThen = null; agreeClose(); show("why"); }
+  $("agreeLater").addEventListener("click", agreeNotNow);
+  $("agreeX").addEventListener("click", agreeNotNow);   // the × in the corner does the same (owner, 14 Dec 2026)
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("agreeBack").hidden) agreeNotNow(); });
 
   function show(v, first) {
     if (v !== "why" && !agreed()) { askAgree(function () { show(v); }); return; }   // the agreement comes first
