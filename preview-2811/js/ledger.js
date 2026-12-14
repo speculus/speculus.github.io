@@ -357,8 +357,7 @@
     $("resultF").hidden = plan;
     $("b-stake").required = !plan; $("b-odds").required = !plan;   // in the morning the odds may not be known yet
     $("saveBtn").textContent = plan ? "Save to MyBetPlan" : "Save bet";
-    $("saveAnother").textContent = plan ? "Save, and add another planned bet" :   // owner's wording, 14 Dec 2026
- "Save & add another in this race";
+    $("saveAnother").textContent = plan ? "Save, and add another planned bet" : "Save, and add another bet";   // owner's wording, 14 Dec 2026
     $("kindHint").innerHTML = plan ? "<b>MyBetPlan</b>: a plan is <b>not counted</b> anywhere until you confirm it. Amount and odds can be left empty for now." : "";
     updatePreview();
   }
@@ -521,7 +520,8 @@
     $("betForm").reset(); setSeg("b-type", "Win"); $("b-taxrate").value = taxOn() ? state.taxRate : "";
     setSeg("b-ofmt", state.oddsFmt || "dec"); oddsPlaceholder();   // decimal unless the punter chose fractions before
     setDate(keep ? keep.date : defaultDay());
-    if (keep) { $("b-centre").value = keep.centre; $("b-race").value = keep.race; $("b-dist").value = keep.dist; }
+    // owner, 14 Dec 2026: the date and centre stay, but NOT the race (or its distance): "no one generally bets two horses in the same race"
+    if (keep) { $("b-centre").value = keep.centre; }
     else {
       if (state.bets.length) $("b-centre").value = sorted(state.bets).slice(-1)[0].centre;
       var cs = RACEDAYS[$("b-date").value];   // on a race day, start with a centre that actually raced
@@ -545,7 +545,7 @@
       state.bets.push(b); toast((plan ? "Saved to MyBetPlan: " : "Bet saved: ") + b.horse);
     }
     save(); fillLists(); renderAll();
-    if (another) { resetForm(true); $("b-hno").focus(); } else { resetForm(); show("summary"); }
+    if (another) { resetForm(true); $("b-find").focus(); } else { resetForm(); show("summary"); }   // straight to "Find your horse or jockey"
   }
   $("betForm").addEventListener("submit", function (e) { e.preventDefault(); saveForm(false); });
   // the browser itself stops "Save bet" when a required box is empty (no submit happens), so count that tap here
