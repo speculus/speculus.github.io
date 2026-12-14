@@ -226,7 +226,7 @@ if (/^(www\.)?prakashgosavi\.com$/i.test(location.hostname) && !document.querySe
     const e = clip + '.' + action;
     if (once && sent.has(e)) return;
     sent.add(e);
-    try { navigator.sendBeacon('/api/hit?e=' + e); } catch (err) {}
+    try { navigator.sendBeacon('https://api.prakashgosavi.com/api/hit?e=' + e); } catch (err) {}
   };
   document.querySelectorAll('.clip').forEach(card => {
     const audio = card.querySelector('audio');
@@ -439,7 +439,7 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   if (bar && clips && cta) {
     const live = /^(www\.)?prakashgosavi\.com$/i.test(location.hostname) && !document.querySelector('meta[name="pg-preview"]') && !PG_NOCOUNT;
     const counted = new Set();
-    const count = a => { if (!live || counted.has(a)) return; counted.add(a); try { navigator.sendBeacon('/api/hit?e=opening-day.' + a); } catch (e) {} };
+    const count = a => { if (!live || counted.has(a)) return; counted.add(a); try { navigator.sendBeacon('https://api.prakashgosavi.com/api/hit?e=opening-day.' + a); } catch (e) {} };
     let closed = false;
     const update = () => {
       const c = clips.getBoundingClientRect(), s = cta.getBoundingClientRect(), h = innerHeight;
