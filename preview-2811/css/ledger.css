@@ -298,6 +298,9 @@
   .ledger .tour-btn:hover { background: var(--gold); color: #000; }
   .ledger .tour-btn:hover small { color: #000; }
   .ledger .tour-strip { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; background: #fffaf0; border: 2px solid var(--gold); padding: 12px 16px; font-size: 18px; margin: 0 0 8px; }
+  /* phones (owner, 14 Dec 2026): the green header shows only the stamp, the title, "Conceived by Prakash Gosavi" and the
+     two "No sign-up" lines; the tagline and the long byline are hidden to save screen */
+  @media (max-width: 600px) { .ledger .lt-head .tagline, .ledger .lt-long { display: none; } }
   /* the key reason in "Why this tool?" (owner, 14 Dec 2026): light background, NO box or border */
   .ledger .why-key { background: #fdf3d3; margin: 28px -18px; padding: 4px 18px 14px; }
   .ledger .why-key h3 { margin-top: 18px; }
