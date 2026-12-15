@@ -7,7 +7,11 @@
   var editingId = null;
 
   function load() {
-    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.bets) return s; } catch (e) {}
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.bets) {
+      // the old default (Rs 50,000) left untouched on a test phone becomes the new default; a capital the visitor saved
+      // in Settings (capSet, from 15 Dec 2026) is never changed (owner, 15 Dec 2026)
+      if (!s.capSet && +s.capital === 50000) s.capital = 100000;
+      return s; } } catch (e) {}
     return { capital: 100000, capDate: today(), taxRate: null, bets: [] };   // owner, 15 Dec 2026: default Rs 1,00,000 (was 50,000)
   }
   /* Tax (owner, 14 Dec 2026): NO tax level by default. The real tax is far higher than any level we could suggest, so we
@@ -669,7 +673,7 @@
 
   /* ---------- Settings ---------- */
   function renderSettings() { $("s-cap").value = state.capital; $("s-capdate").value = state.capDate; }
-  $("capForm").addEventListener("submit", function (e) { e.preventDefault(); state.capital = +$("s-cap").value || 0; state.capDate = $("s-capdate").value || today(); save(); renderAll(); toast("Settings saved");
+  $("capForm").addEventListener("submit", function (e) { e.preventDefault(); state.capital = +$("s-cap").value || 0; state.capSet = true; state.capDate = $("s-capdate").value || today(); save(); renderAll(); toast("Settings saved");
     if (afterCap) { var next = afterCap; afterCap = null; $("capFirst").hidden = true;
       if (next === "demo") { demoKeepCap = true; $("loadDemo").click(); return; }
       if (next === "add") editingId = null; show(next); }   // on to the tab they had tapped
