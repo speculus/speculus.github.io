@@ -891,7 +891,8 @@
      tool?" it waits until the slide-in card has had its turn, so it does not pull people away from reading. */
   var tourTaken = false, nudged = false;
   // for testing as a new visitor: open the page with ?newvisitor at the end and this phone forgets the tour was taken
-  try { if (/[?&]newvisitor\b/.test(location.search)) { localStorage.removeItem("pg-tour-taken"); sessionStorage.removeItem("pg-tour-nudged"); } } catch (e) {}
+  // AND the signed "Before you start" agreement (owner, 15 Dec 2026). Bets and settings are kept.
+  try { if (/[?&]newvisitor\b/.test(location.search)) { localStorage.removeItem("pg-tour-taken"); sessionStorage.removeItem("pg-tour-nudged"); localStorage.removeItem(AGREE_KEY); } } catch (e) {}
   try { tourTaken = localStorage.getItem("pg-tour-taken") === "1"; nudged = sessionStorage.getItem("pg-tour-nudged") === "1"; } catch (e) {}
   function sideTour() {
     var onWhy = !!document.querySelector("#v-why.on");
