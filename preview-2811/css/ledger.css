@@ -365,6 +365,9 @@
   .ledger .why-key { background: #fdf3d3; margin: 28px -18px; padding: 4px 18px 14px; }
   .ledger .why-key h3 { margin-top: 18px; }
   .ledger .why-key p:last-child { margin-bottom: 0; }
+  /* "Before you begin" prompt on Settings, right after the agreement (owner, 15 Dec 2026) */
+  .ledger .cap-first { background: #fdf3d3; border-left: 5px solid #c9a227; border-radius: 6px; padding: 12px 16px; margin: 8px 0 14px; line-height: 1.5; }
+  .ledger .cap-first[hidden] { display: none; }
   @media (max-width: 600px) { .ledger .why-key { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; } }
   /* "Take the quick tour" card: slides up once the visitor is halfway through "Why this tool?" (owner, 14 Dec 2026) */
   .ledger .tour-nudge { position: fixed; z-index: 150; left: 50%; bottom: 84px; transform: translateX(-50%); width: min(560px, calc(100% - 24px));

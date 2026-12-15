@@ -8,7 +8,7 @@
 
   function load() {
     try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.bets) return s; } catch (e) {}
-    return { capital: 50000, capDate: today(), taxRate: null, bets: [] };
+    return { capital: 100000, capDate: today(), taxRate: null, bets: [] };   // owner, 15 Dec 2026: default Rs 1,00,000 (was 50,000)
   }
   /* Tax (owner, 14 Dec 2026): NO tax level by default. The real tax is far higher than any level we could suggest, so we
      must not pre-fill one; figures are shown with no tax until the punter picks an imaginary level (null = none chosen). */
@@ -610,13 +610,31 @@
     }
     agreeClose(); var go = agreeThen; agreeThen = null; if (go) go();
   });
+  /* OWNER'S RULE (15 Dec 2026): right after signing, the visitor goes to Settings to set the starting capital FIRST, then
+     on to the tab they had tapped. If they had tapped Settings itself, they go on to "+ Add a Bet". EVERY route, sample
+     bets included ("demo": the samples then load with the capital just saved). Leaving Settings by another tab drops it. */
+  var afterCap = null, demoKeepCap = false;
+  function capFirst(next) {
+    afterCap = next === "settings" || next === "why" ? "add" : next;
+    var b = document.querySelector('nav.tabs button[data-v="' + afterCap + '"]');
+    $("capNext").textContent = afterCap === "demo" ? "the 60 sample bets" : b ? b.innerText.replace(/\s+/g, " ").trim() : "+ Add a Bet";   // the label as shown ("Your Bets" on phones)
+    show("settings");
+    $("capFirst").hidden = false;
+    setTimeout(function () {
+      var p = $("capForm").closest(".panel"), menu = document.querySelector("nav.main") || document.querySelector(".lt-bar"), tabs = document.querySelector(".ledger nav.tabs");
+      var bars = (menu && /sticky|fixed/.test(getComputedStyle(menu).position) ? menu.offsetHeight : 0) + (tabs ? tabs.offsetHeight : 0);
+      window.scrollTo(0, Math.max(0, p.getBoundingClientRect().top + window.scrollY - bars - 10));
+      $("s-cap").focus({ preventScroll: true }); $("s-cap").select();
+    }, 160);   // after toContent() has finished its own scrolling
+  }
   function agreeNotNow() { agreeThen = null; agreeClose(); show("why"); }
   $("agreeLater").addEventListener("click", agreeNotNow);
   $("agreeX").addEventListener("click", agreeNotNow);   // the × in the corner does the same (owner, 14 Dec 2026)
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("agreeBack").hidden) agreeNotNow(); });
 
   function show(v, first) {
-    if (v !== "why" && !agreed()) { askAgree(function () { show(v); }); return; }   // the agreement comes first
+    if (v !== "why" && !agreed()) { askAgree(function () { capFirst(v); }); return; }   // the agreement comes first, then Settings
+    if (v !== "settings" && afterCap) { afterCap = null; $("capFirst").hidden = true; }
     document.querySelectorAll("nav.tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); });
     document.querySelectorAll("section.view").forEach(function (s) { s.classList.toggle("on", s.id === "v-" + v); });
     document.body.className = document.body.className.replace(/\bv-\w+/g, "").trim() + " v-" + v;
@@ -651,7 +669,11 @@
 
   /* ---------- Settings ---------- */
   function renderSettings() { $("s-cap").value = state.capital; $("s-capdate").value = state.capDate; }
-  $("capForm").addEventListener("submit", function (e) { e.preventDefault(); state.capital = +$("s-cap").value || 0; state.capDate = $("s-capdate").value || today(); save(); renderAll(); toast("Settings saved"); });
+  $("capForm").addEventListener("submit", function (e) { e.preventDefault(); state.capital = +$("s-cap").value || 0; state.capDate = $("s-capdate").value || today(); save(); renderAll(); toast("Settings saved");
+    if (afterCap) { var next = afterCap; afterCap = null; $("capFirst").hidden = true;
+      if (next === "demo") { demoKeepCap = true; $("loadDemo").click(); return; }
+      if (next === "add") editingId = null; show(next); }   // on to the tab they had tapped
+  });
 
   function download(name, text, type) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; a.click(); }
   $("exportCsv").addEventListener("click", function () {
@@ -709,7 +731,7 @@
 
   /* ---------- Sample data (design only; invented names) ---------- */
   $("loadDemo").addEventListener("click", function () {
-    if (!agreed()) { askAgree(function () { $("loadDemo").click(); }); return; }   // the agreement comes first
+    if (!agreed()) { askAgree(function () { capFirst("demo"); }); return; }   // the agreement comes first, then Settings
     var horses = ["SILVER ARROW", "MONSOON KING", "DESERT ROSE", "GOLDEN SPUR", "RIVER DANCE", "NIGHT FURY", "STAR GAZER", "BLUE MIST", "ROYAL FLUSH", "IRON WILL", "SEA BREEZE", "MIDNIGHT SUN", "WILD CARD", "QUICK SILVER", "MAGIC TOUCH"];
     var jockeys = ["Jockey A", "Jockey B", "Jockey C", "Jockey D", "Jockey E"], trainers = ["Trainer P", "Trainer Q", "Trainer R", "Trainer S"];
     var odds = ["4/6", "evens", "6/4", "7/4", "2", "5/2", "3", "7/2", "4", "5", "6", "8", "10", "12", "20"];
@@ -727,7 +749,8 @@
       bets.push({ id: "demo" + i, created: i, date: iso, centre: i < 20 ? "Pune" : "Mumbai", race: 1 + Math.floor(rnd() * 8), hno: 1 + Math.floor(rnd() * 12), horse: pick(horses), jockey: pick(jockeys), trainer: pick(trainers), dist: trips[(i * 7) % trips.length],
         type: rnd() < 0.85 ? "Win" : "Place", stake: pick([500, 1000, 1000, 2000, 2500, 5000]), odds: (1 + parseOdds(o, "frac")).toFixed(2), oddsFmt: "dec", result: res, notes: "" });
     }
-    state.bets = bets; state.capital = 50000; state.capDate = bets[0].date; save(); fillLists(); renderAll(); renderSettings(); show("summary"); toast("60 made-up sample bets loaded");
+    if (!demoKeepCap) state.capital = 100000; demoKeepCap = false;   // keep the capital the visitor has just saved
+    state.bets = bets; state.capDate = bets[0].date; save(); fillLists(); renderAll(); renderSettings(); show("summary"); toast("60 made-up sample bets loaded");
   });
 
   /* ---------- Welcome box for first-time / empty book ---------- */
@@ -818,7 +841,7 @@
     ["welcome", "Welcome to <span class='tour-brand'>The Punter’s Ledger™</span> Tool", "A free tool to record every bet you make, and see honestly what is making you money and what isn’t. This short tour shows you how to use it. Tap <b>Next</b>."],
     ["samples", "First, just try it", "Not ready to type your own bets yet? Tap the gold button to fill the tool with <b>60 made-up sample bets</b>, and look around. You can delete them any time."],
     // owner, 14 Dec 2026: the starting capital must be set FIRST; everything is measured against it
-    ["capital", "Step 1: First, set your starting capital", "Go to <b>Settings</b> and type the amount you have set aside for betting, <b>real or imaginary</b>, and the date you start, then tap <b>Save settings</b>. Your bankroll, your return and the chart are all measured against it. If you skip this, the tool assumes <b>Rs 50,000</b>."],
+    ["capital", "Step 1: First, set your starting capital", "Go to <b>Settings</b> and type the amount you have set aside for betting, <b>real or imaginary</b>, and the date you start, then tap <b>Save settings</b>. Your bankroll, your return and the chart are all measured against it. If you skip this, the tool assumes <b>Rs 1,00,000</b>."],
     ["date", "Step 2: Tap “+ Add a Bet”, then the Date", "The calendar opens. <b>Only days with real racing in India are highlighted</b>, with the centres under the date (MUM = Mumbai, HYD = Hyderabad, and so on). Tap your race day."],
     ["find", "Step 3: Type the first 3 letters of the horse or jockey", "In the green box, type the start of the <b>horse’s name</b> or the <b>jockey’s name</b>. That day’s runners appear in a list. Tap the right one."],
     ["filled", "Step 4: Everything fills in by itself", "The <b>race number, horse number, horse, jockey, trainer and distance</b> are filled in for you, straight from the race card. Nothing to look up."],
@@ -838,7 +861,7 @@
     ["help", "Stuck? Tap Help anytime", "The round gold <b>“? Help”</b> button at the bottom right of every page opens this tour <b>at the step you are on</b>. If the tool sees you having trouble, for example with the odds, the Help button <b>lights up</b> to offer help. Now tap <b>Start now</b> and add your first bet."]
   ];
   // 14 Dec 2026: light WebP pictures (~35 KB) framed on the part that matters, so the text is big and they load fast
-  var tourAt = 0, tourReturn = null, TOUR_V = "10";
+  var tourAt = 0, tourReturn = null, TOUR_V = "11";
   function tourPic(k) { return "tour/" + TOUR[k][0] + ".webp?v=" + TOUR_V; }
   function tourShow(i) {
     tourAt = Math.max(0, Math.min(TOUR.length - 1, i));
