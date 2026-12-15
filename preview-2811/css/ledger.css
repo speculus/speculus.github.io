@@ -416,7 +416,6 @@
     .ledger .tour-nav .btn { padding: 12px 10px; }
   }
   .ledger .finder > label { text-transform: none; letter-spacing: 0; }   /* the site's 'form label' rule makes labels capitals */
-  .ledger .seg.ofmt { margin-bottom: 6px; } .ledger .seg.ofmt button { padding: 8px 4px; font-size: 15px; } .ledger .seg.ofmt small { font: 400 14px/1 var(--body); opacity: .85; }   /* decimal / fraction odds (12 Dec 2026) */
   .ledger .seg button small { pointer-events: none; }
   .ledger small.yours { display: block; font-size: 15px; font-weight: 600; color: var(--ink-soft); }   /* "10%" with "yours" under it (14 Dec 2026) */
   .ledger .tm { font-size: .42em; vertical-align: super; line-height: 0; margin-left: 2px; font-family: var(--label); font-weight: 600; }   /* (TM) on the tool's name */

@@ -34,20 +34,22 @@
   function toast(msg) { var t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(function () { t.style.display = "none"; }, 2200); }
 
   /* ---------- Odds. Returns PROFIT per Rs 1 staked.
-     Two ways of writing them (owner, 12 Dec 2026: most Indian punters think in DECIMAL odds):
-       "dec"  decimal:  2.50 = Rs 2.50 back for every Re 1, stake included (= 6/4)
-       "frac" fraction: 5/2, 5-2, 7 to 4, evens; a plain number is "to 1" (3 = 3/1)
-     "5/2" and "evens" are always fractions. Bets saved before the choice existed have no oddsFmt and are fractions. ---------- */
-  function parseOdds(txt, fmt) {
+     OWNER'S RULE, 15 Dec 2026, FINAL: odds are ALWAYS "to 1" (profit per Re 1 staked), as Indian punters say them.
+     6 = 6 to 1, 1.3 = 1.3 to 1, 5/2 = 2.5 to 1, 11/4 = 2.75 to 1, evens = 1 to 1. NO decimal (stake-included) odds
+     anywhere in the tool: never offered, never shown. A number written as a decimal (1.8) or a fraction (9/5) is the
+     SAME odds: 1.8 to 1, so Rs 1,000 wins Rs 1,800 profit. Evens may be written 1, 1.0, 1/1, Ev, Even, Evens or
+     Even money (owner, 15 Dec 2026). oddsFmt is IGNORED: bets saved 12-15 Dec 2026 under a since-removed Decimal button
+     carry oddsFmt "dec", and they too are read as "to 1" (owner: the number the punter typed always meant "to 1"). ---------- */
+  function parseOdds(txt) {
     if (txt == null) return NaN;
     var s = String(txt).trim().toLowerCase();
-    if (/^ev(en)?s?$/.test(s)) return 1;
-    var m = s.match(/^(\d+(?:\.\d+)?)\s*(?:\/|-|to)\s*(\d+(?:\.\d+)?)$/);
-    if (m) return +m[2] > 0 ? +m[1] / +m[2] : NaN;
-    if (/^\d*\.?\d+$/.test(s)) { var v = +s; return fmt === "dec" ? (v > 1 ? v - 1 : NaN) : v; }
+    if (/^ev(en)?s?(\s*money)?$/.test(s)) return 1;   // ev, even, evens, even money, evens money
+    var m = s.match(/^(\d+(?:\.\d+)?)\s*(?:\/|-|:|to)\s*(\d+(?:\.\d+)?)$/);
+    if (m) return +m[2] > 0 && +m[1] > 0 ? +m[1] / +m[2] : NaN;
+    if (/^\d*\.?\d+$/.test(s)) { var v = +s; return v > 0 ? v : NaN; }   // 1.8 = 1.8 to 1, whatever oddsFmt says
     return NaN;
   }
-  function betOdds(b) { return parseOdds(b.odds, b.oddsFmt || "frac"); }
+  function betOdds(b) { return parseOdds(b.odds); }
   // the fractions bookmakers actually quote (so 2.50 shows as 6/4, not 3/2)
   var BOOK = "1/5 2/9 1/4 2/7 3/10 1/3 4/11 2/5 4/9 1/2 8/15 4/7 8/13 4/6 8/11 4/5 5/6 10/11 11/10 6/5 5/4 11/8 6/4 13/8 7/4 15/8 9/4 5/2 11/4 10/3 7/2 9/2 11/2 13/2 15/2 17/2".split(" ");
   function fmtFrac(o) {   // profit per Re 1 -> "6/4", "evens", "5/1" ... or "2.37 to 1"
@@ -60,7 +62,7 @@
   }
   function oddsLabel(b) {   // how the odds are shown in lists
     var s = String(b.odds), plain = /^\d*\.?\d+$/.test(s.trim());
-    return plain && (b.oddsFmt || "frac") === "frac" ? s + "/1" : s;
+    return plain ? s + "/1" : s;
   }
 
   /* ---------- Money for one bet ---------- */
@@ -148,7 +150,7 @@
       tile("Return on money risked", "<span class='" + cls(s.roi) + "'>" + pct(s.roi) + "</span>", rs(s.staked) + " risked in all") +
       tile("Bets settled", s.settled, s.pending ? s.pending + " waiting for result" : "none waiting") +
       tile("Winners", s.wins, "strike rate " + s.strike.toFixed(1) + "%") +
-      tile("Average winning odds", s.wins ? (1 + s.avgWinOdds).toFixed(2) : "–", s.wins ? "decimal · as a fraction " + fmtFrac(s.avgWinOdds) : "") +
+      tile("Average winning odds", s.wins ? toOne(s.avgWinOdds) : "–", s.wins ? "average of your winners" : "") +
       (taxOn() ? tile("Imaginary tax at " + state.taxRate + "%", rs(s.tax), "on every bet amount")
                : tile("Imaginary tax", "None", "pick a level at the top of this page to try one")) +
       tile("Worst fall from top", "<span class='" + (bs.dd ? "down" : "") + "'>" + rs(bs.dd) + "</span>", "highest bankroll " + rs(bs.peak)) +
@@ -339,21 +341,20 @@
   /* ---------- Form ---------- */
   function segVal(id) { return $(id).querySelector(".on").dataset.val; }
   function setSeg(id, v) { $(id).querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.val === String(v)); }); }
-  ["b-type", "b-ofmt"].forEach(function (id) {
+  ["b-type"].forEach(function (id) {
     $(id).addEventListener("click", function (e) {
       var btn = e.target.closest("button[data-val]");   // the tap may land on the small "2.50" / "5/2" text inside the button
       if (!btn) return;
       setSeg(id, btn.dataset.val);
-      if (id === "b-ofmt") { state.oddsFmt = btn.dataset.val; save(); oddsPlaceholder(); }   // remembered for next time
       updatePreview();
     });
   });
-  function oddsPlaceholder() { $("b-odds").placeholder = segVal("b-ofmt") === "dec" ? "e.g. 2.50 or 3.75" : "e.g. 5/2, 7/4, evens"; }
+  function toOne(o) { return Math.abs(o - 1) < 0.005 ? "evens" : (+o.toFixed(2)) + " to 1"; }   // profit per Re 1 -> "1.3 to 1"
   function formBet() {
     var plan = segVal("b-kind") === "plan";
     return { date: $("b-date").value, centre: $("b-centre").value, race: +$("b-race").value, hno: $("b-hno").value ? +$("b-hno").value : "", horse: $("b-horse").value.trim().toUpperCase(),
       jockey: $("b-jockey").value.trim(), trainer: $("b-trainer").value.trim(), dist: $("b-dist").value ? +$("b-dist").value : "", type: segVal("b-type"), stake: +$("b-stake").value, odds: $("b-odds").value.trim(),
-      oddsFmt: segVal("b-ofmt"), result: plan ? "plan" : $("b-result").value, notes: $("b-notes").value.trim() };
+      oddsFmt: "frac", result: plan ? "plan" : $("b-result").value, notes: $("b-notes").value.trim() };
   }
   /* Placed bet or just a plan (owner, 12 Dec 2026: punters plan in the morning, then confirm what they actually bet) */
   function applyKind() {
@@ -367,11 +368,10 @@
   }
   $("b-kind").addEventListener("click", function (e) { var btn = e.target.closest("button[data-val]"); if (btn) { setSeg("b-kind", btn.dataset.val); applyKind(); } });
   function updatePreview() {
-    var b = formBet(), o = betOdds(b), p = $("betPreview"), dec = b.oddsFmt === "dec";
+    var b = formBet(), o = betOdds(b), p = $("betPreview");
     $("oddsHint").innerHTML = b.odds && isNaN(o)
-      ? (dec ? "Decimal odds must be more than 1, e.g. 2.50. For 5/2 or evens, tap “Fraction”." : "Can’t read these odds. Try 5/2, 7-4, evens or 3")
-      : (b.odds ? "= decimal <b>" + (1 + o).toFixed(2) + "</b> · fraction <b>" + fmtFrac(o) + "</b>"
-               : (dec ? "2.50 = Rs 2.50 back for every Re 1, stake included" : "5/2 = Rs 5 profit for every Rs 2 staked"));
+      ? "Can’t read these odds. Try 6, 1.3, 5/2 or evens"
+      : (b.odds ? "= <b>" + toOne(o) + "</b>" : "Type the odds as you hear them: 6 = 6 to 1, 1.3 = 1.3 to 1, 5/2 = 2.5 to 1");
     $("oddsHint").style.color = b.odds && isNaN(o) ? "var(--lose-fg)" : "";
     if (b.result === "plan" && (!b.stake || isNaN(o))) { p.innerHTML = "This goes into <b>MyBetPlan</b> only. When you place the bet, tap <b>“I placed it”</b> on Your Summary and fill in the amount and odds."; return; }
     if (!b.stake || isNaN(o)) { p.innerHTML = "Fill in the amount and the odds to see what this bet pays."; return; }
@@ -522,7 +522,6 @@
   function resetForm(keepRace) {
     var keep = keepRace ? { date: $("b-date").value, centre: $("b-centre").value, race: $("b-race").value, dist: $("b-dist").value, kind: segVal("b-kind") } : null;
     $("betForm").reset(); setSeg("b-type", "Win"); $("b-taxrate").value = taxOn() ? state.taxRate : "";
-    setSeg("b-ofmt", state.oddsFmt || "dec"); oddsPlaceholder();   // decimal unless the punter chose fractions before
     setDate(keep ? keep.date : defaultDay());
     // owner, 14 Dec 2026: the date and centre stay, but NOT the race (or its distance): "no one generally bets two horses in the same race"
     if (keep) { $("b-centre").value = keep.centre; }
@@ -562,7 +561,7 @@
     show("add"); editingId = id;
     setSeg("b-kind", b.result === "plan" && !placing ? "plan" : "placed");
     setDate(b.date); $("b-centre").value = b.centre; $("b-race").value = b.race; $("b-hno").value = b.hno; $("b-horse").value = b.horse;
-    $("b-jockey").value = b.jockey; $("b-trainer").value = b.trainer; $("b-dist").value = b.dist || ""; setSeg("b-type", b.type); $("b-stake").value = b.stake; $("b-odds").value = b.odds; setSeg("b-ofmt", b.oddsFmt || "frac"); oddsPlaceholder();
+    $("b-jockey").value = b.jockey; $("b-trainer").value = b.trainer; $("b-dist").value = b.dist || ""; setSeg("b-type", b.type); $("b-stake").value = b.stake; $("b-odds").value = b.odds;
     $("b-taxrate").value = taxOn() ? state.taxRate : ""; $("b-result").value = b.result === "plan" ? "pending" : b.result; $("b-notes").value = b.notes;
     $("formTitle").textContent = placing ? "Confirm the bet you placed" : focusResult ? "Enter the result" : (b.result === "plan" ? "Change this MyBetPlan" : "Change this bet");
     $("formLabel").textContent = b.horse + " · " + b.centre + " R" + b.race;
@@ -747,11 +746,11 @@
     var trips = [1200, 1400, 1000, 1600, 1100, 2000, 1200, 1800, 1400, 2400];   // fixed pattern: keeps the random sequence (and the +12.8%) unchanged
     for (var i = 0; i < 60; i++) {
       if (i % 4 === 0) d.setDate(d.getDate() + 3 + Math.floor(rnd() * 3));
-      var o = pick(odds), p = 1 / (1 + parseOdds(o, "frac")), r = rnd();
+      var o = pick(odds), p = 1 / (1 + parseOdds(o)), r = rnd();
       var res = r < p ? "won" : "lost"; if (rnd() < 0.04) res = "wd"; if (rnd() < 0.02) res = "dh2"; if (i >= 57) res = "pending";
       var iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
       bets.push({ id: "demo" + i, created: i, date: iso, centre: i < 20 ? "Pune" : "Mumbai", race: 1 + Math.floor(rnd() * 8), hno: 1 + Math.floor(rnd() * 12), horse: pick(horses), jockey: pick(jockeys), trainer: pick(trainers), dist: trips[(i * 7) % trips.length],
-        type: rnd() < 0.85 ? "Win" : "Place", stake: pick([500, 1000, 1000, 2000, 2500, 5000]), odds: (1 + parseOdds(o, "frac")).toFixed(2), oddsFmt: "dec", result: res, notes: "" });
+        type: rnd() < 0.85 ? "Win" : "Place", stake: pick([500, 1000, 1000, 2000, 2500, 5000]), odds: o, oddsFmt: "frac", result: res, notes: "" });
     }
     if (!demoKeepCap) state.capital = 100000; demoKeepCap = false;   // keep the capital the visitor has just saved
     state.bets = bets; state.capDate = bets[0].date; save(); fillLists(); renderAll(); renderSettings(); show("summary"); toast("60 made-up sample bets loaded");
@@ -849,7 +848,7 @@
     ["date", "Step 2: Tap “+ Add a Bet”, then the Date", "The calendar opens. <b>Only days with real racing in India are highlighted</b>, with the centres under the date (MUM = Mumbai, HYD = Hyderabad, and so on). Tap your race day."],
     ["find", "Step 3: Type the first 3 letters of the horse or jockey", "In the green box, type the start of the <b>horse’s name</b> or the <b>jockey’s name</b>. That day’s runners appear in a list. Tap the right one."],
     ["filled", "Step 4: Everything fills in by itself", "The <b>race number, horse number, horse, jockey, trainer and distance</b> are filled in for you, straight from the race card. Nothing to look up."],
-    ["amount", "Step 5: Fill up Amount and odds, then Save", "Type how much you bet, and the odds. Tap <b>Decimal</b> (like 3.50) or <b>Fraction</b> (like 5/2), whichever you are used to. The box below shows what you get back if it wins. Then tap <b>Save bet</b>."],
+    ["amount", "Step 5: Fill up Amount and odds, then Save", "Type how much you bet, and the odds <b>as you hear them</b>: <b>6</b> means 6 to 1, <b>1.3</b> means 1.3 to 1, and 5/2 or evens work too. The box below shows what you get back if it wins. Then tap <b>Save bet</b>."],
     ["result", "Step 6: After the race, enter the result", "Your bet waits under <b>“Waiting for result”</b> on Your Summary. Tap <b>Result</b> and choose Won, Lost, Dead-heat or Withdrawn."],
     // owner, 14 Dec 2026: newcomers make mistakes, so undoing them is shown in the tour
     ["reset", "Made a mistake? Reset it", "Everyone makes mistakes at first. On <b>Your Summary</b>, <b>+ Add a Bet</b> and <b>Your Bets</b>, tap <b>“Reset last entry”</b> to delete the bet you saved last, or <b>“Reset all entries”</b> to start afresh. The tool always asks you first."],
@@ -865,7 +864,7 @@
     ["help", "Stuck? Tap Help anytime", "The round gold <b>“? Help”</b> button at the bottom right of every page opens this tour <b>at the step you are on</b>. If the tool sees you having trouble, for example with the odds, the Help button <b>lights up</b> to offer help. Now tap <b>Start now</b> and add your first bet."]
   ];
   // 14 Dec 2026: light WebP pictures (~35 KB) framed on the part that matters, so the text is big and they load fast
-  var tourAt = 0, tourReturn = null, TOUR_V = "11";
+  var tourAt = 0, tourReturn = null, TOUR_V = "13";
   function tourPic(k) { return "tour/" + TOUR[k][0] + ".webp?v=" + TOUR_V; }
   function tourShow(i) {
     tourAt = Math.max(0, Math.min(TOUR.length - 1, i));
@@ -928,7 +927,7 @@
      typing (only after a save, a finished odds box or a search). */
   var FIELD_STEP = { "dateBtn": "date", "b-centre": "date", "b-find": "find", "b-race": "filled", "b-hno": "filled", "b-horse": "filled",
     "b-jockey": "filled", "b-trainer": "filled", "b-dist": "filled", "b-stake": "amount", "b-odds": "amount", "b-taxrate": "amount",
-    "b-type": "amount", "b-ofmt": "amount", "b-result": "result", "b-notes": "amount", "saveBtn": "amount" };
+    "b-type": "amount", "b-result": "result", "b-notes": "amount", "saveBtn": "amount" };
   var TAB_STEP = { why: "welcome", summary: "summary", bets: "order", analysis: "works", settings: "backup" };
   var lastStep = "date", glowStep = null, glows = 0, glowTimer = 0, trouble = { save: 0, odds: 0, find: 0 };
   $("betForm").addEventListener("focusin", function (e) {
@@ -956,7 +955,7 @@
     clearTimeout(glowTimer); glowTimer = setTimeout(helpCalm, 25000);   // goes quiet by itself after 25 seconds
   }
   // unreadable odds, counted once the odds box is finished with (not on every key)
-  $("b-odds").addEventListener("change", function () { if (this.value.trim() && isNaN(parseOdds(this.value, segVal("b-ofmt")))) struggle("odds"); });
+  $("b-odds").addEventListener("change", function () { if (this.value.trim() && isNaN(parseOdds(this.value))) struggle("odds"); });
   // "nothing found" in the horse / jockey search, counted when the visitor leaves the box or tries again
   var findEmpty = false;
   $("b-find").addEventListener("blur", function () { if (findEmpty && this.value.trim().length >= 3) struggle("find"); findEmpty = false; });
