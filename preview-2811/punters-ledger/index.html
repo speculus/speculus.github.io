@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/preview-2811/css/site.css?v=110">
-<link rel="stylesheet" href="/preview-2811/css/ledger.css?v=110">
+<link rel="stylesheet" href="/preview-2811/css/site.css?v=111">
+<link rel="stylesheet" href="/preview-2811/css/ledger.css?v=111">
 </head>
 <body class="ledger-app ledger-menu">
 <nav class="main stuck" aria-label="Main"><div class="navbar">
@@ -209,11 +209,14 @@
         </select></div>
       <div class="f w4"><label for="b-notes">Notes (why you bet)</label><input id="b-notes" placeholder="optional: paddock looks, market move, tip..."></div>
 
+      <!-- owner, 16 Dec 2026: the payout line and Save buttons stay on screen (fixed to the bottom while filling the form) -->
+      <div class="savebar" id="saveBar">
       <div class="preview" id="betPreview"></div>
       <div class="actions">
         <button class="btn" type="submit" id="saveBtn">Save bet</button>
         <button class="btn alt" type="button" id="saveAnother">Save, and add another bet</button>
         <button class="btn alt" type="button" id="cancelEdit" style="display:none">Cancel</button>
+      </div>
       </div>
     </form>
     <datalist id="dl-horse"></datalist><datalist id="dl-jockey"></datalist><datalist id="dl-trainer"></datalist>
@@ -387,8 +390,8 @@
 
 <div class="toast" id="toast"></div>
 </div>
-<script src="cards.js?v=110"></script>
-<script src="/preview-2811/js/ledger.js?v=110"></script>
+<script src="cards.js?v=111"></script>
+<script src="/preview-2811/js/ledger.js?v=111"></script>
 
 <footer id="contact">
   <div class="wrap">
@@ -451,6 +454,6 @@
 </dialog>
 <dialog class="result-dialog"><div class="rd-bar"><span><span class="rd-title">Race result</span> <small style="opacity:.8;text-transform:none">(Source: IndiaRace)</small></span><button type="button" class="rd-close">Close &times;</button></div><iframe title="Race result" src="about:blank"></iframe></dialog>
 <a class="to-top" href="#" aria-label="Back to top">&uarr;<span>Top</span></a>
-<script src="/preview-2811/js/site.js?v=110"></script>
+<script src="/preview-2811/js/site.js?v=111"></script>
 </body>
 </html>
