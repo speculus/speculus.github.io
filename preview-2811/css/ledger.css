@@ -421,6 +421,11 @@
   .ledger .tm { font-size: .42em; vertical-align: super; line-height: 0; margin-left: 2px; font-family: var(--label); font-weight: 600; }   /* (TM) on the tool's name */
   /* ---- Plans and bet order (12 Dec 2026) ---- */
   .ledger .seg.kind button { padding: 13px 8px; font-size: 17px; }
+  /* owner, 16 Dec 2026: the two choices in ONE box, each its own button, with OR between them: "choose one" */
+  .ledger .seg.kind { align-items: center; gap: 10px; padding: 10px; border: 2px solid var(--gold); background: #fbf7ec; }
+  .ledger .seg.kind button { border: 2px solid var(--ink); align-self: stretch; }
+  .ledger .seg.kind button + button, .ledger .seg.kind .or + button { border-left: 2px solid var(--ink); }
+  .ledger .seg.kind .or { flex: 0 0 auto; font: 700 16px/1 var(--label); letter-spacing: .08em; color: var(--green); }
   .ledger .seg.kind small { font: 400 14px/1 var(--body); text-transform: none; letter-spacing: 0; }
   .ledger .pill.plan { background: #e3e8f7; color: #27408b; }
   .ledger tr.is-plan td { background: #f6f8fd; }
