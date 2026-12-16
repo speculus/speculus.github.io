@@ -460,3 +460,11 @@ body:has(#v-add.on) .ledger .help-bubble { bottom: 226px; }
   body:has(#v-add.on) .ledger .help-fab { bottom: 244px; }
   body:has(#v-add.on) .ledger .help-bubble { bottom: 250px; }
 }
+
+/* ---- Floating "Thank us / Suggest" (owner, 16 Dec 2026): hidden; pops up ONCE per visit after the first bet is saved,
+   with an x to close it; goes by itself after 10 seconds. The same button in "What punters are saying" is always there. */
+.ledger .fb-fab { opacity: 0; visibility: hidden; transform: translateY(24px); transition: opacity .45s, transform .45s, visibility .45s; }
+.ledger .fb-fab.pop { opacity: 1; visibility: visible; transform: none; }
+.ledger .fb-fab-x { position: fixed; z-index: 62; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #000; background: #fff;
+  color: #000; font: 700 20px/1 sans-serif; cursor: pointer; padding: 0; opacity: 0; visibility: hidden; transition: opacity .45s, visibility .45s; }
+.ledger .fb-fab-x.pop { opacity: 1; visibility: visible; }

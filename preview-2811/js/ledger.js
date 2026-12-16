@@ -1026,3 +1026,37 @@
   renderWall();
   show("why", true);   // OWNER'S RULE (12 Dec 2026): always open on "Why this tool?", which explains the concept first
 })();
+
+/* Floating "Thank us / Suggest" (owner, 16 Dec 2026): it pops up ONCE per visit, right after the visitor saves his FIRST
+   bet (or plan) of the visit, with an x in its top-right corner to close it; untouched, it goes away after 10 seconds.
+   The same button in "What punters are saying" is always there. */
+(function () {
+  var fab = document.getElementById("fbFab"), form = document.getElementById("betForm"); if (!fab || !form) return;
+  var K = "pg-fb-pop", SHOW = 10000, hideT = null;
+  var x = document.createElement("button");
+  x.type = "button"; x.className = "fb-fab-x"; x.setAttribute("aria-label", "Close"); x.innerHTML = "&times;";
+  document.querySelector(".ledger").appendChild(x);
+  function count() { try { return (JSON.parse(localStorage.getItem("pg-betbook-draft-v1")) || {bets: []}).bets.length; } catch (e) { return 0; } }
+  function hide() { clearTimeout(hideT); fab.classList.remove("pop"); x.classList.remove("pop"); }
+  function show() {
+    fab.classList.add("pop");
+    setTimeout(function () {   // place the x once the button has finished sliding in (0.45 s)
+      if (!fab.classList.contains("pop")) return;
+      var r = fab.getBoundingClientRect();
+      x.style.left = (r.right - 18) + "px"; x.style.top = (r.top - 12) + "px";
+      x.classList.add("pop");
+    }, 500);
+    hideT = setTimeout(hide, SHOW);
+  }
+  x.addEventListener("click", hide);
+  fab.addEventListener("click", hide);
+  function watch() {
+    try { if (sessionStorage.getItem(K) === "shown") return; } catch (e) {}
+    var before = count();
+    setTimeout(function () {
+      if (count() > before) { try { sessionStorage.setItem(K, "shown"); } catch (e) {} setTimeout(show, 2600); }   // after the "Bet saved" message has gone (2.2 s)
+    }, 400);
+  }
+  form.addEventListener("submit", watch, true);
+  var another = document.getElementById("saveAnother"); if (another) another.addEventListener("click", watch, true);
+})();
