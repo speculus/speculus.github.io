@@ -896,7 +896,7 @@
     ["plan", "Planning in the morning? Use MyBetPlan", "At the top of <b>“+ Add a Bet”</b>, tap <b>“MyBetPlan”</b>. The odds can be left empty. Plans are <b>not counted</b> anywhere. At the races, tap <b>“I placed it”</b> on Your Summary and fill in the amount and odds, or tap <b>“Didn’t bet”</b> to remove it."],
     ["order", "Keep your bets in the right order", "Your bankroll moves bet by bet, so the order matters. In <b>All Your Bets</b>, each day’s bets are listed in the order you placed them. Use <b>▲ ▼</b> to move a bet earlier or later in its day."],
     ["summary", "Your Summary: the honest truth", "Your bankroll, profit or loss, strike rate, average winning odds, longest losing run, and a chart of your bankroll after every bet. All worked out for you."],
-    ["tax", "Check your bankroll’s performance at different tax levels", "The tool adds <b>no tax</b> as default unless you choose to check at what level of tax you stand a chance to beat this game. On Your Summary, this table shows how your bankroll would have done at <b>0%, 10%, 20%, 30% and 40%</b> tax, and <b>the tax level at which your betting stops making money</b>. To work out every figure at one imaginary level, pick it at the top of Your Summary."],
+    ["tax", "Check your bankroll’s performance at different tax levels", "<b>The tool adds no tax as default for a reason</b>, because this game is extremely difficult to beat because of the taxes. So when you are trying to improve your game, this tool helps you to check your performance through different levels of tax (just as a fun exercise) and know at what level of tax you stand a realistic chance to beat this game over the long term. On Your Summary, this table shows how your bankroll would have done at different imaginary levels of tax."],   // owner's wording, 19 Dec 2026
     ["works", "What works for you?", "This is the <b>MOST interesting and insightful feature</b> of this ledger: it tells you what you may need to pay attention to if you want to raise your game. Your bets grouped by centre, jockey, trainer, distance, odds, month and stake size. Some punters read sprints well but not staying races, or the other way round. See your <b>strengths</b>, and the habits that are <b>costing you money</b>."],
     ["backup", "Save a backup of your bets", "Your bets live <b>only on this phone, in this browser</b>. Now and then, go to <b>Settings</b> and tap <b>Download backup</b>. Your phone saves a small file in its <b>Downloads</b> folder. Keep it safe: email it to yourself, or save it to Google Drive."],
     ["restore", "New phone? Bring your bets with you", "Open this page on the new phone, go to <b>Settings</b>, tap <b>Restore backup</b> and choose your backup file. All your bets come back, exactly as they were."],
@@ -905,7 +905,7 @@
     ["help", "Stuck? Tap Help anytime", "The round gold <b>“? Help”</b> button at the bottom right of every page opens this tour <b>at the step you are on</b>. If the tool sees you having trouble, for example with the odds, the Help button <b>lights up</b> to offer help. Now tap <b>Start now</b> and add your first bet."]
   ];
   // 14 Dec 2026: light WebP pictures (~35 KB) framed on the part that matters, so the text is big and they load fast
-  var tourAt = 0, tourReturn = null, TOUR_V = "14";
+  var tourAt = 0, tourReturn = null, TOUR_V = "15";
   function tourPic(k) { return "tour/" + TOUR[k][0] + ".webp?v=" + TOUR_V; }
   function tourShow(i) {
     tourAt = Math.max(0, Math.min(TOUR.length - 1, i));
