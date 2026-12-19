@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Punter's Ledger&trade; Tool: free for customers of Prakash Gosavi</title>
+<meta name="description" content="Keep an honest record of every bet and see what really makes you money. Free for our customers, no sign-up; your bets stay on your own device.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="pg-preview" content="1">
+<link rel="icon" href="/preview-3108/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/preview-3108/css/site.css?v=116">
+<link rel="stylesheet" href="/preview-3108/css/ledger.css?v=116">
+</head>
+<body class="ledger-app ledger-menu">
+<nav class="main stuck" aria-label="Main"><div class="navbar">
+  <a class="nav-brand" href="/preview-3108/" aria-label="Prakash Gosavi, home"><img class="avatar" src="/preview-3108/images/prakash.jpg?v=5" alt=""><span>Prakash Gosavi</span></a>
+  <ul>
+  <li><a href="/preview-3108/#raceday">Race Day</a></li>
+  <li><a class="ledger on" href="/preview-3108/punters-ledger/"><span class="nl-top">Punter&rsquo;s </span><span class="nl-row">Ledger<sup class="nav-tm">&trade;</sup><span class="nav-free">New</span></span></a></li>
+  <li><a class="cta" href="/preview-3108/#membership">Audio Clips</a></li>
+  <li><a href="/preview-3108/#learn">Learn DH</a></li>
+  <li><a class="owners" href="/preview-3108/owners-advisory/">For Horse-Owners</a></li>
+  <li><a href="/preview-3108/about-prakash-gosavi/">About</a></li>
+  <li><a href="#contact">Contact</a></li>
+  </ul>
+</div></nav>
+<!-- The Punter's Ledger Tool (free gift). Page body; styles in ledger.css, behaviour in ledger.js. -->
+<div class="ledger">
+
+<div class="lt-draft">Design draft · private preview · not public yet</div>
+
+<div class="lt-head">
+  <div class="wrap">
+    <div class="brand">
+      <span class="gift" role="note"><b>Free for<br>our customers</b><small>For life</small></span>
+      <h1>The Punter’s Ledger<sup class="tm">™</sup> Tool</h1>
+      <p class="tagline">Your performance, honestly recorded</p>
+      <!-- phones (owner, 14 Dec 2026): only "Conceived by Prakash Gosavi"; the tagline and the rest are hidden to save screen -->
+      <p class="lt-byline">Conceived by <b>Prakash Gosavi</b><span class="lt-long">, Inventor of Dynamic Handicapping, as a much-needed tool to help every punter, and given free, for life, to every customer of PrakashGosavi.com.</span></p>
+    </div>
+    <div class="who">No sign-up · free for our customers<br>Your bets stay on your own phone or computer</div>
+  </div>
+</div>
+
+<nav class="tabs"><div class="wrap">
+  <button data-v="why" class="on">Why this tool?</button>
+  <button data-v="summary"><span class="lg">Your </span>Summary</button>
+  <button data-v="add">+ Add a Bet</button>
+  <button data-v="bets"><span class="lg">All </span>Your Bets</button>
+  <button data-v="analysis">What Works</button>
+  <button data-v="settings">Settings</button>
+</div></nav>
+
+<div class="layout">
+<main>
+  <!-- RESET (owner, 14 Dec 2026): newcomers make mistakes, so undoing them must be prominent. Shown on Summary, Add a Bet
+       and Your Bets once there is at least one entry; each asks first, in the tool's own pop-up. -->
+  <div class="reset-bar" id="resetBar" hidden>
+    <span class="rb-q">Made a mistake?</span>
+    <button type="button" class="rb-btn" id="resetLast">&#8630; Reset last entry</button>
+    <button type="button" class="rb-btn rb-all" id="resetAll">&#10005; Reset all entries</button>
+  </div>
+  <div class="reset-back" id="resetBack" hidden>
+    <div class="reset-box" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+      <h2 id="resetTitle">Are you sure?</h2>
+      <p id="resetMsg"></p>
+      <div class="reset-btns"><button type="button" class="btn danger" id="resetYes">Yes, delete</button><button type="button" class="btn alt" id="resetNo">Cancel</button></div>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <section class="view" id="v-why">
+    <article class="why">
+      <h2 class="why-title">Why this tool?</h2>
+
+      <h3>Your memory is a poor bookkeeper</h3>
+      <p>Ask any punter how his season went, and you’ll usually hear about the 20/1 winner he caught at Pune. You won’t hear about the eleven short-priced favourites he backed that were beaten. That isn’t dishonesty. It’s how the human mind works: we remember the wins and quietly forget the losses.</p>
+      <p>So at the end of a season, most punters honestly don’t know whether they won or lost. Even fewer know <b>why</b>.</p>
+
+      <h3>Keeping a record is where responsibility begins</h3>
+      <p>When you write down every bet, win or lose, something changes. You stop blaming the jockey, the trainer, the “inside information” or bad luck. The record shows what <b>you</b> decided, at what odds, with how much money.</p>
+      <p>That is the first step you take when you decide to be truly responsible for your own actions and decisions. Everything else in improving your game is built on it.</p>
+
+      <h3>Your records will tell you things nobody else can</h3>
+      <p>Kept honestly, your records become your most valuable adviser. They will show you:</p>
+      <ul>
+        <li><b>Your strengths.</b> Perhaps you do well in sprints, at one centre, or at certain odds. Then you can bet more there.</li>
+        <li><b>Your weaknesses.</b> Perhaps odds-on favourites, or the last race of the day, are quietly draining your bankroll.</li>
+        <li><b>Your biases.</b> Maybe it’s loyalty to a favourite jockey or stable, chasing losses with bigger stakes, or backing a horse because “someone said so”. The numbers will show which of these is costing you money.</li>
+      </ul>
+      <p class="pull">Records won’t turn a bad bet into a good one. But they will stop you making the same bad bet twice.</p>
+
+      <!-- owner, 14 Dec 2026: highlighted with a light background, no box: the reason most visitors identify with -->
+      <div class="why-key">
+      <h3>So why doesn’t everyone keep records?</h3>
+      <p>Because it’s tiresome. For every bet you need the date, centre, race, horse number, horse name, jockey, trainer, amount, odds and result. After a long race day of eight races, nobody wants to sit with a notebook. Even very sincere punters give it up within a few weeks, and the few pages they did fill in tell them nothing.</p>
+      </div>
+
+      <h3>This tool removes that roadblock. It is our gift to every customer.</h3>
+      <p>If you have ever bought a course, an audio clip plan or any subscription from PrakashGosavi.com, <b>this tool is yours free, for life.</b> You type your customer code once, and your phone or computer stays unlocked for good. You don’t sign up, and you never tell the tool your name. We built it because we sincerely want you to do better at this game.</p>
+      <p><b>First, just once, set your starting capital in Settings:</b> the money you have set aside for betting, real or imaginary. If you skip this step, the tool assumes its default starting capital of Rs 1,00,000. After that, recording a bet here is <b>as easy as sending a WhatsApp message</b>:</p>
+      <ol>
+        <li>Tap the race day on the calendar. Only real race days are highlighted.</li>
+        <li>Type three letters of the horse or the jockey, and tap the right one. <b>The race, horse number, horse, jockey, trainer and distance fill themselves in.</b></li>
+        <li>Add the amount and the odds. Done, in well under a minute.</li>
+      </ol>
+      <p>Then the tool does all the hard work for you: your profit or loss, strike rate, worst losing run, and which centres, jockeys, trainers and odds work for you and which don’t. You can even choose an imaginary tax level and see whether your betting would still make money at that level.</p>
+      <p><b>Your bets stay only on your own phone or computer.</b> We cannot see them, and neither can anyone else.</p>
+
+      <h3>Start today</h3>
+      <p class="pull">The punters who last are not the ones who never lose. They are the ones who know exactly <b>how</b> they lose, and stop doing it.</p>
+      <div class="why-cta">
+        <button type="button" class="btn" data-go="add">Add your first bet</button>
+        <button type="button" class="btn gold" data-go="demo">Try pre-entered sample bets data to get the feel of how the tool works</button>
+        <button type="button" class="btn alt" data-tour>&#9654; Take the tour</button>
+      </div>
+    </article>
+  </section>
+
+  <section class="view on" id="v-summary">
+    <div class="lt-welcome" id="welcome">
+      <h2>Keep an honest record of every bet</h2>
+      <p>See what really makes you money: which centre, which jockey, which odds. Then choose an imaginary tax level, 0%, 10%, 40% or any other, and see whether your bets would still make money at that level. No sign-up, and free for life for our customers.</p>
+      <p><b>Your bets stay only on this device of yours, in this browser.</b> Your bets are never sent to our website. We cannot see them, and nobody else can either.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn" id="w-add">Add your first bet</button>
+        <button class="btn gold" id="w-demo">Try pre-entered sample bets data to get the feel of how the tool works</button>
+      </div>
+    </div>
+    <div id="hasBets">
+    <div class="samplenote"><b>These are MADE-UP sample bets.</b> They are here only to show how this page works. They are not any person’s real betting figures. <button type="button" class="btn small alt" data-clear-sample>Delete the samples and start your own</button></div>
+    <div class="panel lt-plans" id="plansPanel" hidden>
+      <h2>MyBetPlan</h2>
+      <p class="sub">Bets you planned but haven’t confirmed yet. They are <b>not counted</b> in any figures. When you place one, tap <b>“I placed it”</b> and fill in the amount and odds. If you didn’t bet, tap <b>“Didn’t bet”</b>.</p>
+      <div class="scroll" id="plansList"></div>
+    </div>
+    <div class="taxbar">
+      <div class="tb-text"><b>Your imaginary tax level</b>Pick the imaginary tax level at which you think you could make money at this game. Once you choose the imaginary level of tax, every figure on this page will be worked out at this level.</div>
+      <div class="tb-pick">
+        <div class="seg" id="taxSeg"><button type="button" data-val="0">0%</button><button type="button" data-val="10">10%</button><button type="button" data-val="20">20%</button><button type="button" data-val="30">30%</button><button type="button" data-val="40">40%</button></div>
+        <label class="tb-other">or type <input type="number" id="taxOther" min="0" max="100" step="0.5" inputmode="decimal">%</label>
+      </div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="panel">
+      <h2>Your betting bankroll</h2>
+      <p class="sub">Your bankroll after every settled bet. The dotted line is your starting capital.</p>
+      <div class="chart" id="chart"><svg></svg><div class="tip"></div></div>
+    </div>
+    <div class="panel">
+      <h2>What if the tax were different?</h2>
+      <p class="sub">The same bets, worked out at other tax levels.</p>
+      <p class="verdict" id="breakEven"></p>
+      <div class="scroll" id="taxCompare"></div>
+    </div>
+    <div class="panel">
+      <h2>Waiting for result</h2>
+      <p class="sub">Bets not settled yet. Tap “Result” to settle one.</p>
+      <div class="scroll" id="pendingList"></div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ADD / EDIT -->
+  <section class="view" id="v-add">
+    <p class="label" id="formLabel">New bet</p>
+    <h2 style="margin:0 0 16px;font-size:34px" id="formTitle">Add a bet</h2>
+    <form class="bet" id="betForm" autocomplete="off">
+      <div class="f w4 kind-f"><label>What are you saving?</label>
+        <div class="seg kind" id="b-kind" role="group" aria-label="Placed bet or plan"><button type="button" data-val="placed" class="on">&#10003; A bet I placed</button><span class="or" aria-hidden="true">OR</span><button type="button" data-val="plan">&#9998; MyBetPlan <small>(a bet I am planning to make)</small></button></div>
+        <span class="hint" id="kindHint"></span></div>
+      <div class="f calwrap"><label for="dateBtn">Date</label>
+        <input type="hidden" id="b-date">
+        <button type="button" class="datebtn" id="dateBtn" aria-haspopup="dialog"></button>
+        <div class="cal" id="cal" role="dialog" aria-label="Choose the race day"></div></div>
+      <div class="f"><label for="b-centre">Centre</label>
+        <select id="b-centre"><option>Mumbai</option><option>Pune</option><option>Bengaluru</option><option>Hyderabad</option><option>Kolkata</option><option>Mysuru</option><option>Other</option></select></div>
+      <div class="finder" id="finder">
+        <label for="b-find">Find your horse or jockey</label>
+        <div class="pick"><input id="b-find" type="search" placeholder="type 3 letters, e.g. MOO or UMESH" autocomplete="off" enterkeyhint="search"><div class="sugg" id="sugg"></div></div>
+        <div class="findnote" id="findNote"></div>
+      </div>
+
+      <div class="f"><label for="b-race">Race no.</label><input type="number" id="b-race" min="1" max="15" inputmode="numeric" required></div>
+      <div class="f"><label for="b-hno">Horse no.</label><input type="number" id="b-hno" min="1" max="30" inputmode="numeric"></div>
+      <div class="f w2"><label for="b-horse">Horse name</label><input id="b-horse" list="dl-horse" required></div>
+      <div class="f"><label for="b-jockey">Jockey</label><input id="b-jockey" list="dl-jockey"></div>
+      <div class="f"><label for="b-trainer">Trainer</label><input id="b-trainer" list="dl-trainer"></div>
+      <div class="f"><label for="b-dist">Distance (m)</label><input type="number" id="b-dist" min="800" max="4000" step="50" inputmode="numeric" placeholder="e.g. 1200"></div>
+
+      <div class="f"><label>Bet type</label><div class="seg" id="b-type"><button type="button" data-val="Win" class="on">Win</button><button type="button" data-val="Place">Place</button></div></div>
+      <div class="f"><label for="b-stake">Amount risked (Rs)</label><input type="number" id="b-stake" min="1" step="1" inputmode="numeric" required></div>
+      <div class="f odds-f"><label for="b-odds">Odds</label>
+        <input id="b-odds" inputmode="decimal" placeholder="e.g. 6, 1.3, 5/2 or evens" required><span class="hint" id="oddsHint"></span></div>
+      <div class="f wp"><label for="b-taxrate">Tax level (%)</label><input type="number" id="b-taxrate" min="0" max="100" step="0.5" inputmode="decimal" placeholder="choose later"><span class="hint">optional and imaginary; the same for all your bets</span></div>
+
+      <div class="f wp" id="resultF"><label for="b-result">Result</label>
+        <select id="b-result">
+          <option value="pending">Waiting for result</option>
+          <option value="won">Won</option>
+          <option value="lost">Lost</option>
+          <option value="dh2">Dead-heat (2 horses)</option>
+          <option value="dh3">Dead-heat (3 horses)</option>
+          <option value="wd">Withdrawn (money back)</option>
+          <option value="void">Race cancelled / void (money back)</option>
+        </select></div>
+      <div class="f w4"><label for="b-notes">Notes (why you bet)</label><input id="b-notes" placeholder="optional: paddock looks, market move, tip..."></div>
+
+      <!-- owner, 16 Dec 2026: the payout line and Save buttons stay on screen (fixed to the bottom while filling the form) -->
+      <div class="savebar" id="saveBar">
+      <div class="preview" id="betPreview"></div>
+      <div class="actions">
+        <button class="btn" type="submit" id="saveBtn">Save bet</button>
+        <button class="btn alt" type="button" id="saveAnother">Save, and add another bet</button>
+        <button class="btn alt" type="button" id="cancelEdit" style="display:none">Cancel</button>
+      </div>
+      </div>
+    </form>
+    <datalist id="dl-horse"></datalist><datalist id="dl-jockey"></datalist><datalist id="dl-trainer"></datalist>
+  </section>
+
+  <!-- ALL BETS -->
+  <section class="view" id="v-bets">
+    <div class="samplenote"><b>These are MADE-UP sample bets.</b> They are not any person’s real betting figures. <button type="button" class="btn small alt" data-clear-sample>Delete the samples and start your own</button></div>
+    <div class="filters">
+      <div class="f"><label for="q">Search</label><input id="q" placeholder="horse, jockey, trainer"></div>
+      <div class="f"><label for="fc">Centre</label><select id="fc"><option value="">All</option></select></div>
+      <div class="f"><label for="fr">Result</label><select id="fr"><option value="">All</option><option value="won">Won</option><option value="lost">Lost</option><option value="pending">Waiting</option><option value="dh">Dead-heat</option><option value="wd">Withdrawn / void</option><option value="plan">MyBetPlan</option></select></div>
+      <div class="f"><label for="ffrom">From</label><input type="date" id="ffrom"></div>
+      <div class="f"><label for="fto">To</label><input type="date" id="fto"></div>
+    </div>
+    <p class="note" id="betsCount"></p>
+    <p class="note order-note">Each day’s bets are listed <b>in the order you placed them</b>, because your bankroll moves bet by bet. Use <b>▲ ▼</b> to move a bet earlier or later in its day; a new bet goes to the end of its day.</p>
+    <div class="scroll" id="betsTable"></div>
+  </section>
+
+  <!-- ANALYSIS -->
+  <section class="view" id="v-analysis">
+    <div class="samplenote"><b>These are MADE-UP sample bets.</b> They are not any person’s real betting figures. <button type="button" class="btn small alt" data-clear-sample>Delete the samples and start your own</button></div>
+    <h2 style="margin:0 0 6px;font-size:34px">What works for you?</h2>
+    <p class="sub" style="color:var(--ink-soft);margin:0 0 16px">Your settled bets grouped different ways. Look for groups with a profit over many bets, not just a lucky few.</p>
+    <div class="bt" id="groupBtns">
+      <button data-g="centre" class="on">Centre</button>
+      <button data-g="jockey">Jockey</button>
+      <button data-g="trainer">Trainer</button>
+      <button data-g="dist">Distance</button>
+      <button data-g="odds">Odds range</button>
+      <button data-g="type">Win / Place</button>
+      <button data-g="month">Month</button>
+      <button data-g="stake">Stake size</button>
+    </div>
+    <div class="scroll" id="groupTable"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="v-settings">
+    <div class="panel privacy" style="margin-top:0">
+      <h2>Where are your bets kept?</h2>
+      <p class="big"><b>Only on this device of yours. And only in this browser on this device.</b></p>
+      <ul>
+        <li><b>Your bets are never sent to our website.</b> We cannot view your bets, your amounts, your horses or your results. Not even if we wanted to. Nobody else can either.</li>
+        <li>The only thing that ever reaches us is a message you <b>choose</b> to send with the “Thank us / Suggest” button, under any pseudonym you like.</li>
+        <li><b>Clear your browser history, and all your data is gone for ever.</b> We cannot bring it back, because we never had it.</li>
+        <li>Your bets will <b>not</b> appear if you open this page on another phone, another computer, or even another browser on this same device.</li>
+      </ul>
+      <p>That’s precisely why, if you wish to save this data for any reason, you should <b>download a backup</b> now and then and keep the file safe. To carry on with your bets on another phone or computer, open this page there and tap <b>Restore backup</b>.</p>
+      <div class="actions" style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn" id="exportJson">Download backup</button>
+        <label class="btn alt" style="cursor:pointer">Restore backup<input type="file" id="importJson" accept=".json" hidden></label>
+        <button class="btn alt" id="exportCsv">Download for Excel</button>
+      </div>
+      <p class="note" style="margin-top:12px">Not sure how? <button type="button" class="linkbtn" data-tour="backup">&#9654; See it step by step in the tour</button></p>
+    </div>
+    <div class="panel">
+      <h2>Starting capital</h2>
+      <div class="cap-first" id="capFirst" hidden><b>Before you begin:</b> type your starting capital, the money you have set aside for betting (real or imaginary), and tap <b>Save settings</b>. If you leave it as it is, the tool uses Rs 1,00,000. After saving, you go straight on to <b id="capNext">+ Add a Bet</b>.</div>
+      <p class="sub">The money you set aside for betting. Everything is measured against this.</p>
+      <form class="bet" id="capForm">
+        <div class="f"><label for="s-cap">Starting capital (Rs)</label><input type="number" id="s-cap" min="0" inputmode="numeric"></div>
+        <div class="f"><label for="s-capdate">From date</label><input type="date" id="s-capdate"></div>
+        <p class="note" style="grid-column:1/-1;margin:0">As in India, the imaginary tax is always paid on the bet amount, at the time of the bet. Withdrawn and void bets get the bet amount and the tax back.</p>
+        <div class="actions"><button class="btn" type="submit">Save settings</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Play with it</h2>
+      <p class="sub">Load 60 made-up bets to see how the page works, then delete them and start your own book. Loading the samples replaces any bets in this browser, so download a backup first if you have entered your own.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn gold" id="loadDemo">Fill with 60 made-up sample bets</button>
+        <button class="btn danger" id="wipe">Delete all bets</button>
+      </div>
+    </div>
+    <p class="note" style="margin-top:22px">This is a record book only. Prakash Gosavi does not take or place bets.</p>
+  </section>
+</main>
+
+<!-- Right-hand column on wide screens (under the tab's content on phones): the tour button, then the messages wall -->
+<div class="side" id="side">
+<!-- Second chance for the tour (owner, 14 Dec 2026): shown to anyone who has not taken the tour, e.g. after closing the
+     slide-in card with ×. On "Why this tool?" it waits until the slide-in card has had its turn. -->
+<div class="tour-side" id="tourSide" hidden>
+  <button type="button" class="tour-side-btn" data-tour>&#9654; Take the quick tour <small>see how easy it is, step by step</small></button>
+</div>
+<aside class="wall" id="wall" aria-label="What punters are saying">
+  <div class="wall-head">
+    <h2>What punters are saying</h2>
+    <button type="button" class="btn small gold" data-open-fb>Thank us / Suggest</button>
+  </div>
+  <p class="wall-draft">Messages appear here after a quick check</p>
+  <ol class="wall-list" id="wallList"></ol>
+</aside>
+</div>
+</div>
+
+<!-- "Take the tour" card (owner, 14 Dec 2026): NOT at the top, so visitors read "Why this tool?" first. It slides in
+     once they are halfway through the write-up; once per visit, never again after the tour has been taken. -->
+<div class="tour-nudge" id="tourNudge" hidden>
+  <button type="button" class="tn-go" data-tour>&#9654; Take the quick tour <small>see how easy it is, step by step</small></button>
+  <button type="button" class="tn-x" id="tourNudgeX" aria-label="Close">×</button>
+</div>
+
+<!-- "Before you start" agreement (owner, 14 Dec 2026): shown the first time someone USES the tool (any tab other than
+     "Why this tool?", sample bets, adding a bet). No personal details: it is remembered on this device only; the site
+     gets just an anonymous count (date and time, nothing about the person). -->
+<div class="agree-back" id="agreeBack" hidden>
+  <form class="agree-box" id="agreeForm" role="dialog" aria-modal="true" aria-labelledby="agreeTitle">
+    <button type="button" class="agree-x" id="agreeX" aria-label="Close: back to Why this tool?">×</button>
+    <p class="agree-kicker">The Punter&rsquo;s Ledger&trade; Tool</p>
+    <h2 id="agreeTitle">Before you start</h2>
+    <p class="agree-intro">This is a tool for keeping your own betting records, free for our customers. <b>It does not encourage anyone to bet.</b></p>
+    <label class="agree-tick"><input type="checkbox" required> <span><b>I am 18 years or older, and betting on horse racing is lawful where I live.</b> Any bet I record here is placed lawfully (on a licensed turf club&rsquo;s tote or with its licensed bookmakers), never online.</span></label>
+    <label class="agree-tick"><input type="checkbox" required> <span>I will use this tool as a fun, personal tool to see whether the insights from my own accurately kept records can help me improve my game. <b>I understand it gives no tips, predicts nothing and guarantees nothing, and that every betting decision is mine alone.</b></span></label>
+    <button type="submit" class="btn agree-go">I agree: open the tool</button>
+    <details class="agree-more"><summary>Read the full disclaimer</summary><div id="agreeDisc"></div></details>
+    <p class="agree-note">We do not ask who you are. We record only that an agreement was given (date and time), never who gave it.</p>
+    <button type="button" class="agree-later" id="agreeLater">Not now: back to “Why this tool?”</button>
+  </form>
+</div>
+
+<!-- CUSTOMER CODE (owner's decisions, 19 Dec 2026): free for life for anyone who is or ever was a customer. Asked before
+     "+ Add a Bet" and Settings; Why, the tour and the sample bets stay open to everyone (the shop window). Typed ONCE:
+     the device remembers it and never checks again. Only the code is sent, once; nothing about the person. -->
+<div class="agree-back code-back" id="codeBack" hidden>
+  <form class="agree-box" id="codeForm" role="dialog" aria-modal="true" aria-labelledby="codeTitle" novalidate>
+    <button type="button" class="agree-x" id="codeX" aria-label="Close">×</button>
+    <p class="agree-kicker">The Punter&rsquo;s Ledger&trade; Tool</p>
+    <h2 id="codeTitle">For our customers</h2>
+    <p class="agree-intro">The Punter&rsquo;s Ledger&trade; is <b>free, for life, for every customer of PrakashGosavi.com</b>: any course, audio clip plan or subscription, past or present.</p>
+    <p class="code-where"><b>Current customers:</b> find your code inside your Classplus course.<br><b>Studied with us before?</b> Tap <b>Ask for your code</b> and message us on WhatsApp.</p>
+    <label class="code-lab" for="codeIn">Your customer code</label>
+    <input class="code-in" id="codeIn" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. PG-ABC123">
+    <p class="code-err" id="codeErr" role="alert"></p>
+    <button type="submit" class="btn agree-go" id="codeGo">Unlock</button>
+    <a class="btn alt code-ask" id="codeAsk" href="https://wa.me/917710015456?text=I%20studied%20with%20PrakashGosavi.com%20before.%20Please%20send%20my%20Punter%27s%20Ledger%20code." target="_blank" rel="noopener">Ask for your code on WhatsApp</a>
+    <p class="agree-note">You type the code once, on this phone or computer, and it stays unlocked. Your code is shared by many customers, or works only once, so it does not identify you. We never ask your name, number or email, and your bets stay on this device.</p>
+    <button type="button" class="agree-later" id="codeLater">Not now: just look around</button>
+  </form>
+</div>
+
+<!-- "? Help" button on every tab (owner, 14 Dec 2026): opens the tour at the step for where you are; lights up with a
+     short bubble when the tool sees someone struggling (failed saves, unreadable odds, "nothing found" searches) -->
+<button type="button" class="help-fab" id="helpFab" aria-label="Help: show me how"><b>?</b><span>Help</span></button>
+<div class="help-bubble" id="helpBubble" hidden></div>
+
+<!-- Floating "Thank us / Suggest" button and pop-up -->
+<button type="button" class="fb-fab" id="fbFab" data-open-fb aria-haspopup="dialog">💬 Thank us / Suggest</button>
+<div class="fb-back" id="fbBack" hidden>
+  <div class="fb-box" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+    <button type="button" class="fb-x" id="fbClose" aria-label="Close">×</button>
+    <div id="fbForm">
+      <h2 id="fbTitle">Want to thank us, or suggest an improvement?</h2>
+      <p class="fb-sub">We read every message. Your bets and figures stay exactly where you left them.</p>
+      <div class="f"><label for="fbName">Your pseudonym</label>
+        <input id="fbName" maxlength="30" placeholder="any made-up name, or leave blank" autocomplete="off">
+        <span class="hint">Fill in any pseudonym of your choice to guard your anonymity. Leave it blank and you’ll appear as “Anonymous”.</span></div>
+      <div class="f"><label for="fbMsg">Your message or suggestion</label>
+        <textarea id="fbMsg" rows="5" maxlength="500" placeholder="Type your thanks or your suggestion here"></textarea>
+        <span class="hint" id="fbCount">0 / 500</span></div>
+      <input id="fbHp" class="fb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="fb-priv">Only this message and your pseudonym are sent. Your bets are never sent anywhere. Messages appear on the wall after a quick check.</p>
+      <div class="fb-actions"><button type="button" class="btn" id="fbSend">Send</button><button type="button" class="btn alt" id="fbCancel">Cancel</button></div>
+    </div>
+    <div id="fbThanks" hidden>
+      <h2>Thank you!</h2>
+      <p>Your message has been received. It will appear on the wall once it has been checked. Taking you back to where you were…</p>
+    </div>
+  </div>
+</div>
+
+<!-- "Take a tour": a picture-by-picture guide (pictures in /punters-ledger/tour/, made by Builder\make_tour.py) -->
+<div class="tour-back" id="tourBack" hidden>
+  <div class="tour-box" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <button type="button" class="tour-x" id="tourClose" aria-label="Close the tour">×</button>
+    <div class="tour-pic"><img id="tourImg" alt=""></div>
+    <div class="tour-text">
+      <p class="tour-step" id="tourStep"></p>
+      <h2 id="tourTitle"></h2>
+      <p id="tourBody"></p>
+      <div class="tour-dots" id="tourDots"></div>
+      <div class="tour-nav">
+        <button type="button" class="btn alt" id="tourPrev">&#8249; Back</button>
+        <button type="button" class="btn" id="tourNext">Next &#8250;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div>
+<script src="cards.js?v=116"></script>
+<script src="/preview-3108/js/ledger.js?v=116"></script>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="foot-info"><span>Mumbai 400064, Maharashtra, India</span><span>Tel. <a href="tel:+919867710108">+91 98677 10108</a></span><span><a href="mailto:info@PrakashGosavi.com">info@PrakashGosavi.com</a></span></div>
+    <p class="play-safe"><b>Enjoy racing responsibly.</b> If betting is hurting you or your family, help is available. <a href="/preview-3108/play-responsibly/">Read more &rarr;</a></p>
+    <div class="disclaimer" id="lt-disclaimer"><p><b>About this tool:</b> The Punter&rsquo;s Ledger&trade; is a record-keeping tool, free for our customers. <b>It is not an invitation or encouragement to bet, and we never suggest that anyone should start betting or bet more.</b> It is meant only for adults (18+) who have already chosen, of their own free will, to bet responsibly and lawfully. For them, it is our belief that the tool&rsquo;s structure, design and insights, drawn from their own accurately kept records, can help them understand and improve their game.</p>
+    <p><b>The tool gives no tips, predicts no results and guarantees nothing; every betting decision, and its outcome, is entirely your own.</b> We do not accept, place or arrange bets, and we have no tie-up with any bookmaker or betting app. Your records stay only on your own phone or computer; we cannot see them. The tool is free for life for our customers, for as long as PrakashGosavi.com offers it. If we ever stop offering it, your records remain on your own device, and you can always download them.</p>
+    <p>Please note: under the Promotion and Regulation of Online Gaming Act, 2025, <b>online betting of every kind, including on horse racing, is NOT allowed in India.</b> Betting on horse racing is lawful only on the tote of a licensed turf club, or with bookmakers licensed by the turf club. If betting is hurting you or your family, please stop and seek help. &copy; 2026</p></div>
+    <p class="legal-links"><a href="/preview-3108/terms/">Subscriber Agreement &amp; Disclaimer</a><a href="/preview-3108/terms/#refunds">Refund Policy</a><a href="/preview-3108/privacy/">Privacy Policy</a><a href="/preview-3108/play-responsibly/">Play Responsibly</a></p>
+  </div>
+</footer>
+<!-- Subscriber Agreement (6 Dec 2026): every link to a Classplus course/plan opens this first. The buyer gives name, phone
+     and email and ticks both boxes; the acceptance is emailed to info@ through Web3Forms as proof, then the buyer goes on to pay. -->
+<dialog class="agree" aria-labelledby="agree-title">
+  <form class="agree-form" action="https://api.web3forms.com/submit" method="POST">
+    <input type="hidden" name="access_key" value="2e74d6f7-c988-4730-80a2-55df7d1c3ef7">
+    <input type="hidden" name="subject" value="Subscriber Agreement accepted">
+    <input type="hidden" name="from_name" value="PrakashGosavi.com agreement">
+    <input type="hidden" name="agreement_version" value="2026-12-07">
+    <input type="hidden" name="plan" value="">
+    <input type="hidden" name="payment_link" value="">
+    <input type="hidden" name="accepted_at_IST" value="">
+    <input type="hidden" name="page" value="">
+    <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+    <p class="label">Before you continue to payment</p>
+    <h2 id="agree-title">Subscriber Agreement</h2>
+    <p class="agree-plan"></p>
+    <ul class="agree-points">
+      <li>Our clips, courses and consultancy are <b>opinion and education only</b>. <b>No result is guaranteed.</b></li>
+      <li>We <b>do not</b> accept, place or arrange bets. Our fee is fixed and <b>never</b> depends on any race result.</li>
+      <li><b>Online betting</b>, including on horse racing, is <b>banned in India</b> (Online Gaming Act, 2025). Lawful betting is only on a licensed turf club&rsquo;s tote, or with its licensed bookmakers.</li>
+      <li>Your decisions are your own, at your own risk.</li>
+      <li>Clips and courses are for <b>your personal use only</b>; sharing them is not allowed.</li>
+      <li><b>No refund once access is given.</b> If the turf club cancels a race day, a DAILY pass moves to the next race day.</li>
+    </ul>
+    <p class="agree-read"><a href="/preview-3108/terms/" target="_blank" rel="noopener">Read the full Subscriber Agreement &rarr;</a> <small>(opens in a new tab)</small></p>
+    <div class="agree-fields">
+      <div><label for="a-name">Your full name *</label><input id="a-name" name="name" autocomplete="name" required></div>
+      <div><label for="a-phone">Phone *</label><input id="a-phone" name="phone" type="tel" autocomplete="tel" required></div>
+      <div class="full"><label for="a-email">Email *</label><input id="a-email" name="email" type="email" autocomplete="email" required></div>
+    </div>
+    <label class="agree-tick"><input type="checkbox" name="confirm_age_and_law" value="Yes" required> <span>I am <b>18 years or older</b>, and the law of the state where I live allows me to use this service.</span></label>
+    <label class="agree-tick"><input type="checkbox" name="agree_terms" value="Yes" required> <span>I have read and <b>I agree to the Subscriber Agreement</b> (version 7 December 2026), including the Disclaimer and the Refund Policy.</span></label>
+    <div class="agree-btns">
+      <button type="submit" class="btn agree-go">I agree: continue to payment</button>
+      <button type="button" class="agree-cancel">Cancel</button>
+    </div>
+    <p class="form-status agree-status" role="status"></p>
+  </form>
+</dialog>
+<dialog class="welcome" aria-labelledby="welcome-title">
+  <p class="label">Welcome</p>
+  <h2 id="welcome-title">Please note</h2>
+  <p>This website treats horse racing as a <b>sport</b> and an <b>intellectual challenge</b>. It is meant only for <b>adults (18+)</b>.</p>
+  <p>If betting is hurting you or your family, help is available.</p>
+  <div class="welcome-btns">
+    <button type="button" class="btn welcome-ok">I am 18+ and I understand</button>
+    <a class="welcome-more" href="/preview-3108/play-responsibly/">Read more</a>
+  </div>
+</dialog>
+<dialog class="result-dialog"><div class="rd-bar"><span><span class="rd-title">Race result</span> <small style="opacity:.8;text-transform:none">(Source: IndiaRace)</small></span><button type="button" class="rd-close">Close &times;</button></div><iframe title="Race result" src="about:blank"></iframe></dialog>
+<a class="to-top" href="#" aria-label="Back to top">&uarr;<span>Top</span></a>
+<script src="/preview-3108/js/site.js?v=116"></script>
+</body>
+</html>
